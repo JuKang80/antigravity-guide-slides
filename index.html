@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>비전공자를 위한 Antigravity 실사용 가이드 (27장)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: #ebe6dc;
+      color: #1f1d1a;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+    .slide-canvas {
+      width: 100%;
+      max-width: 1080px;
+      aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at 90% 85%, rgba(180, 83, 9, 0.08), transparent 50%), #f7f4ed;
+      color: #1f1d1a;
+      border: 1px solid #dfd8ca;
+      box-shadow: 0 20px 50px rgba(31, 29, 26, 0.10);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .card {
+      background: #fffdf9;
+      border: 1px solid #e4ddd0;
+      border-radius: 12px;
+    }
+    .pill {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .prompt-box {
+      background: #efeae0;
+      border-left: 3px solid #b45309;
+      color: #292524;
+      border-radius: 6px;
+    }
+    .accent { color: #b45309; }
+    .muted { color: #6b655c; }
+    .divider { border-color: #e4ddd0; }
+
+    /* Print / PDF Export: 1 slide per landscape page (overflow-safe) */
+    #print-deck { display: none; }
+    @media print {
+      @page { size: 1280px 720px; margin: 0; }
+      html, body {
+        width: 1280px;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #f7f4ed !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      #interactive-app { display: none !important; }
+      #print-deck { display: block !important; }
+      .print-slide {
+        width: 1280px;
+        height: 720px;
+        max-height: 720px;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        background: radial-gradient(circle at 90% 85%, rgba(180, 83, 9, 0.08), transparent 50%), #f7f4ed;
+        color: #1f1d1a;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .print-slide > div {
+        padding: 34px 44px !important;
+      }
+      .print-slide:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Interactive Presentation App -->
+  <div id="interactive-app" class="min-h-screen flex flex-col items-center justify-between p-4 md:p-6 gap-4">
+    <!-- Top Bar -->
+    <div class="w-full max-w-[1080px] flex items-center justify-between text-xs text-[#6b655c]">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded font-semibold bg-[#fef3c7] text-[#92400e]">WARM EDITORIAL</span>
+        <span class="font-medium text-[#1f1d1a]">비전공자를 위한 Antigravity 실사용 가이드</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleGrid()" class="px-2.5 py-1 rounded-md bg-[#fffdf9] border border-[#e4ddd0] hover:border-[#b45309] text-[#1f1d1a] transition-colors">전체 보기 (G)</button>
+        <button onclick="toggleNotes()" id="btn-notes" class="px-2.5 py-1 rounded-md bg-[#fffdf9] border border-[#e4ddd0] hover:border-[#b45309] text-[#1f1d1a] transition-colors">발표 대본 (S)</button>
+        <button onclick="window.print()" class="px-2.5 py-1 rounded-md bg-[#b45309] text-white font-medium hover:opacity-90 transition-opacity">PDF 저장 (Cmd+P)</button>
+      </div>
+    </div>
+
+    <!-- Main Slide Stage -->
+    <div id="stage-wrap" class="w-full flex flex-col items-center gap-3 flex-1 justify-center">
+      <div id="slide-stage" class="slide-canvas"></div>
+
+      <!-- Speaker Notes Drawer -->
+      <div id="notes-drawer" class="w-full max-w-[1080px] bg-[#fffdf9] border border-[#e4ddd0] rounded-xl p-4 shadow-sm hidden">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#b45309]">구어체 설명 대본</span>
+          <button onclick="toggleNotes()" class="text-xs text-[#6b655c] hover:text-[#1f1d1a]">닫기 ✕</button>
+        </div>
+        <p id="notes-text" class="text-sm leading-relaxed text-[#1f1d1a]"></p>
+      </div>
+    </div>
+
+    <!-- Grid Overview Modal -->
+    <div id="grid-view" class="hidden w-full max-w-[1080px] flex-1">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="grid-items"></div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="w-full max-w-[1080px] flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <button onclick="prevSlide()" class="px-3.5 py-1.5 rounded-lg bg-[#fffdf9] border border-[#e4ddd0] hover:border-[#b45309] text-xs font-semibold text-[#1f1d1a] transition-colors">← 이전</button>
+        <button onclick="nextSlide()" class="px-3.5 py-1.5 rounded-lg bg-[#1f1d1a] text-[#f7f4ed] hover:opacity-90 text-xs font-semibold transition-opacity">다음 →</button>
+      </div>
+      <div class="flex-1 h-1.5 bg-[#dfd8ca] rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-[#b45309] transition-all duration-300" style="width: 6%;"></div>
+      </div>
+      <div class="text-xs font-mono text-[#6b655c] tabular-nums" id="counter">01 / 27</div>
+    </div>
+  </div>
+
+  <!-- Hidden Print Deck (all 17 slides rendered for clean PDF export) -->
+  <div id="print-deck"></div>
+
+  <script>
+    const slides = [
+      {
+        tag: "COVER",
+        title: "표지 — Antigravity 깔았는데, 대체 이걸로 뭐 해?",
+        notes: "Antigravity 깔아보긴 했는데, 막상 켜놓고 나니까 뭘 시켜야 할지 막막하지? 나도 개발 전공은 아니고 심리학과인데, 내가 실제로 요즘 이걸 어떻게 굴리고 있는지 내 화면이랑 사례 보여줄게. 이거 보면 '아, 나도 저건 해볼 수 있겠다' 싶은 게 딱 잡힐 거야.",
+        html: `
+          <div class="h-full p-10 md:p-14 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-xs">
+              <span class="pill px-3 py-1 rounded-full">NON-DEV ANTIGRAVITY GUIDE</span>
+              <span class="font-mono muted">01 / 21</span>
+            </div>
+            <div class="space-y-5 max-w-3xl">
+              <h1 class="text-4xl md:text-5xl font-bold tracking-tight leading-tight">
+                Antigravity 깔았는데,<br/>대체 이걸로 <span class="accent">뭐 해?</span>
+              </h1>
+              <p class="text-lg md:text-xl muted leading-relaxed">
+                웹 AI만 쓰던 심리학과 비전공자의 실전 활용기 —<br/>
+                <strong class="text-[#1f1d1a] font-semibold">“자연어로만 하는 Computational Thinking”</strong>
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 text-sm pt-5 border-t divider">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="card px-3.5 py-1.5 muted text-xs">웹 AI = 요리책</span>
+                <span class="accent font-bold">→</span>
+                <span class="pill px-3.5 py-1.5 rounded-lg text-xs">Antigravity = 내 주방의 셰프</span>
+              </div>
+              <div class="text-xs text-right">
+                <span class="font-bold text-[#1f1d1a]">JuKang, Ahn</span>
+                <span class="muted"> · 심리학 / 인지과학융합전공</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "HOOK & ROADMAP",
+        title: "처음 켰을 때 쫄리는 이유 3가지 + 오늘 가져갈 것",
+        notes: "웹 AI만 쓰다가 Antigravity 처음 켜면 누구나 딱 3가지 때문에 얼어붙어. 화면이 개발자 툴처럼 생겨서 일단 겁나고, 막상 켜도 ChatGPT처럼 질문만 하게 되고, 내 파일 건드리다 뭐 날릴까 봐 무섭지. 오늘 이 3가지 벽을 다 깨줄게. 딱 3가지만 가져가면 돼: ① 내가 왜 쓰게 됐는지, ② 실제로 뭐에 쓰는지, ③ 오늘 당장 5분 만에 시작하는 법.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">HOOK · 공감</span>
+                <h2 class="text-2xl font-bold tracking-tight">Antigravity 처음 켰을 때 쫄리는 이유 3가지</h2>
+              </div>
+              <span class="text-xs font-mono muted">02 / 22</span>
+            </div>
+            <div class="grid grid-cols-3 gap-5 my-auto">
+              <div class="card p-6 space-y-2.5">
+                <div class="w-8 h-8 rounded-full pill flex items-center justify-center text-xs">1</div>
+                <div class="text-base font-bold">개발자 툴처럼 생겨서 겁남</div>
+                <p class="text-xs muted leading-relaxed">웹 채팅창이랑 다르게 폴더·Terminal·메뉴가 많아 보여서 “이거 개발자용 아냐?” 하고 먼저 쫄림.</p>
+              </div>
+              <div class="card p-6 space-y-2.5">
+                <div class="w-8 h-8 rounded-full pill flex items-center justify-center text-xs">2</div>
+                <div class="text-base font-bold">뭘 시킬지 몰라 질문만 함</div>
+                <p class="text-xs muted leading-relaxed">막상 켜도 ChatGPT 웹이랑 똑같이 “이거 설명해줘”만 치다가 별 차이를 못 느끼고 끄게 됨.</p>
+              </div>
+              <div class="card p-6 space-y-2.5">
+                <div class="w-8 h-8 rounded-full pill flex items-center justify-center text-xs">3</div>
+                <div class="text-base font-bold">내 파일 날릴까 봐 무서움</div>
+                <p class="text-xs muted leading-relaxed">컴퓨터 권한을 주자니 소중한 과제나 사진이 잘못 지워질까 봐 손이 안 감.</p>
+              </div>
+            </div>
+            <div class="card p-4 flex flex-wrap items-center justify-between gap-3 text-xs" style="border-color:#b45309;">
+              <span class="font-bold accent">오늘 딱 3가지만 가져가면 끝</span>
+              <div class="flex flex-wrap items-center gap-2 font-medium">
+                <span class="px-2.5 py-1 rounded bg-[#f7f4ed] border border-[#e4ddd0]">① 왜 쓰는지 (마인드셋)</span>
+                <span class="accent font-bold">→</span>
+                <span class="px-2.5 py-1 rounded bg-[#f7f4ed] border border-[#e4ddd0]">② 실제로 뭐에 쓰는지 (7가지 사례 + 부록)</span>
+                <span class="accent font-bold">→</span>
+                <span class="px-2.5 py-1 rounded bg-[#fef3c7] text-[#92400e] font-bold">③ 오늘 당장 5분 시작법</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "INTRO 01",
+        title: "출발점: 코딩 안 시키는 코딩 수업",
+        notes: "먼저 정확히 말하면 내가 완전 컴맹은 아니야. 심리학과(문학사)에 인지과학융합전공(이학사)까지 해서 융합전공에서 컴공 수업도 듣고, 원래 컴공·개발에 관심이 많았거든. 다만 학사 기준 컴공 비전공자고, 코드를 딥하게 판 건 아니라 혼자선 아주 간단한 웹 정도만 만져본 수준이야. 근데 융합전공에서 들은 'SW와 기초코딩' 수업에서 교수님이 코딩은 안 시키고 Computational Thinking만 가르치더라고. 그때 코딩 문법 대신 PM처럼 문제를 쪼개고 설계하는 눈이 먼저 트였어.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">INTRO 01 · 출발점</span>
+                <h2 class="text-2xl font-bold tracking-tight">“코딩 문법”이 아니라 “Computational Thinking”</h2>
+              </div>
+              <span class="text-xs font-mono muted">02 / 21</span>
+            </div>
+            <div class="grid grid-cols-3 gap-5 my-auto">
+              <div class="card p-6 space-y-3">
+                <div class="text-xs font-bold accent">01. 나의 출발선</div>
+                <div class="text-lg font-bold">컴공에 관심 많은 비전공자</div>
+                <p class="text-sm muted leading-relaxed"><strong class="text-[#1f1d1a]">심리학(문학사) + 인지과학융합전공(이학사)</strong>. 컴공 수업을 들으며 흥미는 컸지만, 코드를 딥하게 판 건 아니고 간단한 웹 정도만 만져본 수준.</p>
+              </div>
+              <div class="card p-6 space-y-3">
+                <div class="text-xs font-bold accent">02. 결정적 수업</div>
+                <div class="text-lg font-bold">코딩 안 시키는 코딩 수업</div>
+                <p class="text-sm muted leading-relaxed">융합전공 <strong class="text-[#1f1d1a]">SW와 기초코딩</strong>에서 코드 대신 <strong>Computational Thinking</strong>(문제를 쪼개고 구조화하는 사고법)만 배움.</p>
+              </div>
+              <div class="card p-6 space-y-3" style="border-color:#b45309;">
+                <div class="text-xs font-bold accent">03. 생긴 무기</div>
+                <div class="text-lg font-bold">개발자보다 PM에 가까운 눈</div>
+                <p class="text-sm text-[#1f1d1a] leading-relaxed">문법을 외우기보다 <strong>“무엇이 문제고, 어떤 순서로 풀어야 하는지”</strong>를 자연어로 정의하는 습관이 먼저 자리 잡음.</p>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">핵심: 코딩 실력보다 “문제를 쪼개서 설명하는 힘”이 AI 시대의 출발점</div>
+          </div>
+        `
+      },
+      {
+        tag: "INTRO 02",
+        title: "전환점: 남는 Quota 아까워서 시작한 CLI",
+        notes: "근데 웹 AI만 쓰다가 왜 이런 Agent 툴로 넘어왔냐고? 솔직히 거창한 이유 없어. 걍 Quota 아까워서 예전에 Gemini CLI를 써보기 시작했거든. 그러다 앱 개발 스타트업 인턴 갔을 때, PM님이 주시는 업무랑 내가 심리학과니까 펀딩 받아서 돈 받고 팔던 심리검사 설문 고치는 데 이걸 써봤어. Python으로 시각화도 뽑고, 나중엔 OpenClaw까지 직접 세팅하고 보안 설정해서 대표님들 앞에서 발표하고 컨펌까지 받았지. 그때 딱 느꼈어. '아, 코드 깊게 몰라도 자연어로 여기까지 되네?'",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">INTRO 02 · 전환점</span>
+                <h2 class="text-2xl font-bold tracking-tight">웹 AI에서 Agent로 넘어온 진짜 이유</h2>
+              </div>
+              <span class="text-xs font-mono muted">03 / 21</span>
+            </div>
+            <div class="space-y-4 my-auto">
+              <div class="card p-5 flex items-start gap-5">
+                <div class="w-10 h-10 rounded-full pill flex items-center justify-center shrink-0 text-sm">1</div>
+                <div class="space-y-1">
+                  <div class="text-base font-bold">거창한 계기 없음 → <span class="accent">“남는 Quota가 아까워서”</span></div>
+                  <p class="text-sm muted">구독·무료 Quota가 남는 게 아까워서 예전 <code class="px-1.5 py-0.5 rounded bg-[#efeae0] text-[#1f1d1a]">Gemini CLI</code>(이제는 과거 유물)를 가볍게 만져보기 시작.</p>
+                </div>
+              </div>
+              <div class="card p-5 flex items-start gap-5">
+                <div class="w-10 h-10 rounded-full pill flex items-center justify-center shrink-0 text-sm">2</div>
+                <div class="space-y-1">
+                  <div class="text-base font-bold">앱 개발 스타트업 인턴 실전 투입</div>
+                  <p class="text-sm muted">PM 업무 보조 + 펀딩 받아 유료 판매하던 <strong class="text-[#1f1d1a]">심리검사 Side Project 설문 개선</strong> + <strong class="text-[#1f1d1a]">Python 데이터 시각화</strong>까지 AI로 직접 처리.</p>
+                </div>
+              </div>
+              <div class="card p-5 flex items-start gap-5">
+                <div class="w-10 h-10 rounded-full pill flex items-center justify-center shrink-0 text-sm">3</div>
+                <div class="space-y-1">
+                  <div class="text-base font-bold">OpenClaw 직접 구축 → C-level 발표 & 컨펌</div>
+                  <p class="text-sm muted">설치·보안 세팅까지 직접 해내고 대표진 앞에서 발표·컨펌까지 통과하며 <strong class="text-[#1f1d1a]">“자연어로 Agent 굴리는 감각”</strong>을 완전히 체득.</p>
+                </div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">시작은 가벼웠지만, 실전 업무에 붙여보니 “코드 몰라도 결과물까지 간다”는 확신이 생김</div>
+          </div>
+        `
+      },
+      {
+        tag: "INTRO 03",
+        title: "핵심 철학과 현실주의 원칙",
+        notes: "그래서 내가 보는 핵심은 딱 하나야. '자연어로만 하는 Computational Thinking.' 진짜 상용 앱 팔 거면 개발자랑 협업하는 게 가성비 맞지. 근데 내가 당장 겪는 문제를 해결하는 여러 방법 중 하나가 코딩이라면, 이제는 코딩 몰라도 AI로 편하게 풀 수 있다는 거야. 단, 무조건 다 AI로 하라는 게 아니야. 나도 Notion–Zotero 연동 같은 거 할 수 있는데 안 해. 마우스 몇 번 클릭하는 게 빠르면 그냥 손으로 하는 게 맞아. 진짜 귀찮거나 편한 지점만 골라 쓰는 거야.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">INTRO 03 · 철학</span>
+                <h2 class="text-2xl font-bold tracking-tight">자연어로만 하는 Computational Thinking (+ 굳이 다 안 함)</h2>
+              </div>
+              <span class="text-xs font-mono muted">04 / 21</span>
+            </div>
+            <div class="grid grid-cols-2 gap-6 my-auto">
+              <div class="card p-7 space-y-4" style="border-top: 4px solid #b45309;">
+                <div class="text-xs font-bold accent uppercase tracking-wider">Core Philosophy</div>
+                <h3 class="text-xl font-bold leading-snug">코딩을 몰라도,<br/>코드로 내 문제를 풀 수 있는 시대</h3>
+                <p class="text-sm muted leading-relaxed">
+                  개발자 커리어를 걷거나 실제 상용 제품을 만들 거면 코드를 제대로 파거나 개발자와 협업하는 게 가성비가 맞다.
+                </p>
+                <div class="prompt-box p-3.5 text-sm font-medium leading-relaxed">
+                  하지만 내가 처한 문제를 해결하는 수많은 방법 중 <strong>‘코딩’</strong>을 쓰고 싶을 때, 이제는 자연어와 AI만으로 충분히 결과물에 집중할 수 있다.
+                </div>
+              </div>
+              <div class="card p-7 space-y-4" style="border-top: 4px solid #6b655c;">
+                <div class="text-xs font-bold muted uppercase tracking-wider">Pragmatism Rule</div>
+                <h3 class="text-xl font-bold leading-snug">할 수 있다고<br/>다 자동화하지 않는다</h3>
+                <p class="text-sm muted leading-relaxed">
+                  Notion–Zotero 연동 등 이론상 AI로 자동화할 수 있는 건 정말 무궁무진하다.
+                </p>
+                <div class="p-3.5 rounded-lg bg-[#f7f4ed] border border-[#e4ddd0] text-sm leading-relaxed space-y-1.5">
+                  <div><strong>“마우스 몇 번이 빠르면 손으로, 이미 좋은 도구가 있으면 가져다 쓴다.”</strong></div>
+                  <div class="text-xs muted">NotebookLM이나 GitHub에 이미 훌륭한 도구가 있는데 <strong>새로운 바퀴를 다시 발명할 필요 없음.</strong> 없는 것만 만들고, 진짜 귀찮은 것만 자동화!</div>
+                </div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">지금부터 볼 7가지 사례도 전부 “내가 진짜 필요해서” 굴리는 것들</div>
+          </div>
+        `
+      },
+      {
+        tag: "BRIDGE",
+        title: "웹 AI vs Antigravity 한눈에 비교",
+        notes: "지금 네가 쓰는 웹 AI는 '레시피만 알려주는 요리책'이야. 물어보면 답은 잘 주는데, 결국 재료 사오고 칼질하고 접시에 담는 건 네 몫이잖아. 반면 Agent인 Antigravity는 내 주방, 즉 내 컴퓨터에 직접 들어와서 요리하고 접시에 담아주는 셰프야. 지금부터 내가 실제로 쓰는 케이스 7가지를 쉬운 것부터 보여줄게.",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">BRIDGE · Agent 10초 비유</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">웹 AI는 “요리책”, Antigravity는 “내 주방의 셰프”</h2>
+              </div>
+              <span class="text-xs font-mono muted">06 / 22</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="card p-3 flex items-center gap-3">
+                <span class="text-lg">📖</span>
+                <div><div class="font-bold text-sm muted">웹 AI = 레시피 알려주는 요리책</div><div class="muted">답변은 잘 주지만, 결국 파일 열고 복붙·실행은 전부 내 몫</div></div>
+              </div>
+              <div class="card p-3 flex items-center gap-3" style="border-color:#b45309;">
+                <span class="text-lg">👨‍🍳</span>
+                <div><div class="font-bold text-sm accent">Agent(Antigravity) = 내 주방의 셰프</div><div class="text-[#1f1d1a]">내 폴더·메일·브라우저에 직접 들어와 요리부터 세팅까지 끝냄</div></div>
+              </div>
+            </div>
+            <div class="card overflow-hidden">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-[#efeae0] text-xs uppercase tracking-wider">
+                    <th class="p-2.5 w-1/5 font-bold">구분</th>
+                    <th class="p-2.5 w-2/5 font-bold muted">웹 AI (지금 쓰는 것)</th>
+                    <th class="p-2.5 w-2/5 font-bold accent">Antigravity (Agent)</th>
+                  </tr>
+                </thead>
+                <tbody class="text-xs divide-y divide-[#e4ddd0]">
+                  <tr>
+                    <td class="p-2.5 font-bold">내 파일 접근</td>
+                    <td class="p-2.5 muted">매번 파일을 올리거나 복사·붙여넣기</td>
+                    <td class="p-2.5 font-medium">내 컴퓨터 폴더 전체를 스스로 읽고 정리·수정</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold">반복 업무</td>
+                    <td class="p-2.5 muted">매일 내가 직접 들어가서 같은 질문 반복</td>
+                    <td class="p-2.5 font-medium">시간을 정해두면 자고 일어나도 자동 실행 완료</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold">메일·브라우저</td>
+                    <td class="p-2.5 muted">초안 텍스트만 생성 → 내가 직접 옮겨 적음</td>
+                    <td class="p-2.5 font-medium">내 옛날 메일 양식까지 읽고 임시보관함에 저장</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold">최종 결과물</td>
+                    <td class="p-2.5 muted">채팅창 안의 텍스트 답변으로 끝</td>
+                    <td class="p-2.5 font-medium">웹페이지, Plugin, 자동화, 리포트까지 제작</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "CASE 01",
+        title: "매일 알아서 나오는 나만의 신문",
+        notes: "첫 번째는 내가 제일 자주 쓰는 자동화야. 매일 아침·저녁으로 알아서 AI랑 인지심리, 신경과학 최신 논문하고 트렌드 기사를 긁어와서 내 전용 웹사이트에 올려줘. 웹 AI였으면 매일 들어가서 '오늘 논문 찾아줘' 쳐야 했을 텐데, 이건 Schedule 걸어두면 자고 일어나도 업데이트돼 있어. 쓰다가 '아, 나중에 볼 거 모아두는 즐겨찾기 페이지 있었으면 좋겠는데?' 싶어서 그냥 말로 시켰더니 바로 만들어줬고.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">CASE 01 · 자동화</span>
+                <h2 class="text-2xl font-bold tracking-tight">매일 알아서 최신 논문·뉴스를 모아주는 나만의 신문</h2>
+              </div>
+              <span class="text-xs font-mono muted">06 / 21</span>
+            </div>
+            <div class="grid grid-cols-5 gap-6 my-auto">
+              <div class="col-span-3 card p-6 flex flex-col justify-between gap-4">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs font-mono accent font-bold">실제 운영 중 · daily-tech-report</div>
+                    <a href="https://jukang80.github.io/daily-tech-report/" target="_blank" rel="noopener noreferrer" class="text-xs font-mono underline decoration-[#b45309]/50 hover:decoration-[#b45309] accent">https://jukang80.github.io/daily-tech-report/ ↗</a>
+                  </div>
+                  <p class="text-sm leading-relaxed">
+                    매일 오전·오후 자동으로 GitHub Trending, GeekNews, AI·신경과학·인지심리 최신 논문을 수집해 <strong>나만의 전용 웹페이지</strong>에 발행. 나중에 볼 글을 모아두는 <strong>즐겨찾기 페이지</strong>와 모바일 Toggle UI까지 말로 추가.
+                  </p>
+                </div>
+                <div class="space-y-2">
+                  <div class="text-xs font-bold muted">실제로 내가 던진 Prompt</div>
+                  <div class="prompt-box p-3.5 text-xs leading-relaxed font-mono">
+                    “즐겨찾기 기능 넣어서 따로 페이지 만들어줘. 나중에 참고할 수 있을 만한 거 모아두는 용도로 쓰는 거야.”<br/><br/>
+                    “모바일로 볼 때 각 섹션별로 토글로 닫을 수 있게 하자.”
+                  </div>
+                </div>
+              </div>
+              <div class="col-span-2 card p-6 flex flex-col justify-between gap-4">
+                <div class="space-y-2">
+                  <div class="text-xs font-bold muted uppercase">Before (웹 AI)</div>
+                  <p class="text-sm muted leading-relaxed">매일 직접 사이트를 돌아다니거나 채팅창에 들어가서 검색·요약을 반복해야 함.</p>
+                </div>
+                <div class="pt-4 border-t divider space-y-2">
+                  <div class="text-xs font-bold accent uppercase">After (Antigravity)</div>
+                  <p class="text-sm font-medium leading-relaxed">Schedule 한 번 걸어두면 자고 일어나도 나만의 링크가 이미 업데이트 완료.</p>
+                </div>
+                <div class="pt-3 border-t divider text-xs muted">
+                  <strong>비전공자 응용:</strong> “매일 아침 내 전공·취업 관련 뉴스 5개만 요약해서 정리해줘.”
+                </div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">포인트: 내가 필요할 때 말로 기능(즐겨찾기·토글)을 계속 덧붙여 나만의 서비스로 진화</div>
+          </div>
+        `
+      },
+      {
+        tag: "CASE 02",
+        title: "옛날 보낸 메일 양식까지 읽는 공지 비서",
+        notes: "메일은 사실 웹에서 써도 돼. 근데 내가 이걸 Antigravity로 하는 이유는 그냥 여기가 더 익숙하고 빠르기 때문이야. '내가 저번 주에 보낸 랩미팅 공지 양식 보고 이번 주 버전 써줘. 받는 사람 BCC도 채워주고, 절대 보내지는 말고 임시보관함에만 넣어둬' 하면 끝이야. 이번 주 내용만 던져주면 본문까지 자연스럽게 다 써주거든.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">CASE 02 · 일상 업무</span>
+                <h2 class="text-2xl font-bold tracking-tight">내 Gmail 보낸편지함 보고 랩미팅·과제 공지 초안 쓰기</h2>
+              </div>
+              <span class="text-xs font-mono muted">07 / 21</span>
+            </div>
+            <div class="grid grid-cols-5 gap-6 my-auto">
+              <div class="col-span-3 card p-6 flex flex-col justify-between gap-4">
+                <div class="space-y-2">
+                  <div class="text-xs font-mono accent font-bold">실제 운영 중 · Gmail Plugin 연동</div>
+                  <p class="text-sm leading-relaxed">
+                    예전에 보낸 공지 메일 양식을 AI가 직접 읽고 이번 주 버전을 작성. <strong>BCC 수신자까지 채워서 임시보관함에만 저장(절대 발송 금지)</strong>해 두면, 나는 최종 확인 후 전송 버튼만 클릭.
+                  </p>
+                </div>
+                <div class="space-y-2">
+                  <div class="text-xs font-bold muted">실제로 내가 던진 Prompt</div>
+                  <div class="prompt-box p-3.5 text-xs leading-relaxed font-mono">
+                    “랩미팅 공지랑 Assignment 공지 초안 작성 좀. 양식이 기존 보낸 메일 중에 있을 거야. 확인해봐.”<br/>
+                    “BCC로 사람 채워 넣는 것도 가능하니? 절대 보내지 말고 그냥 사람만 채우는 거.”<br/>
+                    “이번 주 발표자랑 논문 정보 줄 테니까, 본문 내용까지 자연스럽고 정중한 톤으로 다 작성해줘.”
+                  </div>
+                </div>
+              </div>
+              <div class="col-span-2 card p-6 flex flex-col justify-between">
+                <div class="space-y-3">
+                  <div class="text-xs font-bold accent uppercase">왜 여기서 쓰나?</div>
+                  <ul class="text-sm space-y-2.5 text-[#1f1d1a]">
+                    <li class="flex gap-2"><span class="accent font-bold">✓</span><span>예전 메일 찾아서 복붙할 필요 없음</span></li>
+                    <li class="flex gap-2"><span class="accent font-bold">✓</span><span>어조(너무 강함/저자세)만 골라 다듬기</span></li>
+                    <li class="flex gap-2"><span class="accent font-bold">✓</span><span><strong>초안 저장만</strong> 시켜서 오발송 사고 0%</span></li>
+                  </ul>
+                </div>
+                <div class="pt-3 border-t divider text-xs muted">
+                  <strong>비전공자 응용:</strong> 동아리 공지, 팀플 회의록 공유, 조교·행정 반복 메일
+                </div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">포인트: 웹에서도 할 수 있지만, 손에 익으면 “초안 자동화”가 훨씬 편함</div>
+          </div>
+        `
+      },
+      {
+        tag: "CASE 03-1",
+        title: "전공 학습 파트너 ①: 코드 말고 자연어 설계부터",
+        notes: "공부할 때도 진짜 꿀이야. 나 심리학 실험 코드(MATLAB) 스터디를 하는데, 1주차부터 10주차 폴더를 통째로 열어놓고 써. 그럼 얘가 예전 주차 파일까지 다 뒤져서 '8주차에 썼던 거 여기서 쓰면 돼'라고 알려줘. 특히 중요한 게, 나는 무조건 코드부터 짜달라고 안 해. '코드 레벨 가지 말고 자연어로 실험 순서부터 같이 설계하자'고 시켜. 이해 안 되면 '이건 인간이 이해 못 하는 설명이야, 더 쉽게 다시 설명해' 하면 눈높이 맞춰주고.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">CASE 03 · 전공 학습 ①</span>
+                <h2 class="text-2xl font-bold tracking-tight">과제 폴더 통째로 읽고 “자연어로 설계부터” 같이 하기</h2>
+              </div>
+              <span class="text-xs font-mono muted">08 / 21</span>
+            </div>
+            <div class="grid grid-cols-5 gap-6 my-auto">
+              <div class="col-span-3 card p-6 flex flex-col justify-between gap-4">
+                <div class="space-y-2">
+                  <div class="text-xs font-mono accent font-bold">실제 운영 중 · Matlab_study_KNU (1~10주차)</div>
+                  <p class="text-sm leading-relaxed">
+                    심리학 인지실험 스터디 폴더 전체를 열어두고 활용. <strong>이전 주차 코드에서 재사용할 부분을 AI가 스스로 찾아주고</strong>, 코드 작성 전에 <strong>쉬운 한국어 자연어로 실험 순서부터 합의</strong>한 뒤 구현.
+                  </p>
+                </div>
+                <div class="space-y-2">
+                  <div class="text-xs font-bold muted">실제로 내가 던진 Prompt</div>
+                  <div class="prompt-box p-3.5 text-xs leading-relaxed font-mono">
+                    “9주차 작업 중인데 이전에 원 만들었던 코드, 우리 폴더 내에서 몇 주차였는지 찾아줘.”<br/>
+                    “자연어로 실험 설계부터 하자. 그게 우선일 거 같다. 코드 레벨까지 가지 말고.”<br/>
+                    “전반적 로직 내가 이해 못 함. 너무 어렵게 구현하는 거 같은데 다 갈아엎어도 돼.”
+                  </div>
+                </div>
+              </div>
+              <div class="col-span-2 card p-6 flex flex-col justify-between text-sm">
+                <div class="space-y-2">
+                  <div class="text-xs font-bold muted">내 폴더 구조 (AI가 통째로 파악)</div>
+                  <div class="p-3 rounded bg-[#efeae0] font-mono text-xs leading-relaxed text-[#292524]">
+                    Matlab_study_KNU/<br/>
+                    ├── 1st week ~ 8th week/<br/>
+                    ├── 9th week/ (현재 작업)<br/>
+                    ├── 10th week/<br/>
+                    └── boilerplate/
+                  </div>
+                </div>
+                <div class="pt-3 border-t divider text-xs muted">
+                  <strong>핵심 습관:</strong> 이해 못 한 채로 코드 받지 않고, 이해될 때까지 쉬운 말로 설계부터 맞추기
+                </div>
+              </div>
+            </div>
+            <div class="p-3 rounded-lg bg-[#fef3c7]/80 border border-[#b45309]/50 text-xs md:text-sm font-semibold text-[#1f1d1a] flex items-center gap-2">
+              <span class="pill px-2 py-0.5 rounded text-[11px] shrink-0">핵심 차이</span>
+              <span>웹 AI는 파일마다 복붙해야 하지만, 여기선 <strong class="accent underline decoration-[#b45309]/50">10주 치 맥락을 한 번에 연결</strong>한다.</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "CASE 03-2",
+        title: "전공 학습 파트너 ②: 정답 말고 힌트 주석만",
+        notes: "AI 쓰면 내 실력 안 늘까 봐 걱정하잖아? 그래서 나는 파일 역할을 아예 나눠서 시켜. '원본 파일은 건드리지 말고 내가 고칠 부분만 주석으로 힌트 달아줘. 정답은 따로 치트시트 파일에 넣어놔.' 그리고 저장 로직이 도저히 이해가 안 됐을 때는 아예 내 수준에 맞춘 가이드 파일을 하나 만들어달라고 했어. 비전공자도 자기 전공 레포트나 엑셀 과제에 똑같이 쓸 수 있어.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">CASE 03 · 전공 학습 ②</span>
+                <h2 class="text-2xl font-bold tracking-tight">내 실력이 늘게 쓰는 법: 힌트 주석 & 맞춤 가이드</h2>
+              </div>
+              <span class="text-xs font-mono muted">09 / 21</span>
+            </div>
+            <div class="grid grid-cols-3 gap-5 my-auto">
+              <div class="card p-5 space-y-2.5">
+                <div class="text-xs font-mono accent font-bold">파일 ① · week_8.m</div>
+                <div class="text-base font-bold">원본 보존 + 힌트만</div>
+                <p class="text-xs muted leading-relaxed">“이건 내가 직접 고칠 연습 파일이니까 정답 쓰지 말고, 고쳐야 할 위치에 <strong>주석 힌트만</strong> 달아줘.”</p>
+              </div>
+              <div class="card p-5 space-y-2.5">
+                <div class="text-xs font-mono accent font-bold">파일 ② · comment_version.m</div>
+                <div class="text-base font-bold">나만의 Cheat Sheet 분리</div>
+                <p class="text-xs muted leading-relaxed">막혔을 때만 열어보는 정답·상세 해설본을 별도 파일로 동기화해서 관리.</p>
+              </div>
+              <div class="card p-5 space-y-2.5" style="border-color:#b45309;">
+                <div class="text-xs font-mono accent font-bold">파일 ③ · DataSaving_Guide.m</div>
+                <div class="text-base font-bold">이해 안 되면 교재 제작</div>
+                <p class="text-xs text-[#1f1d1a] leading-relaxed">저장 개념이 계속 헷갈리자, <strong>내 눈높이에 맞춘 비교 가이드 파일</strong>을 아예 새로 만들어 달라고 요청.</p>
+              </div>
+            </div>
+            <div class="prompt-box p-3.5 text-xs font-mono leading-relaxed">
+              “week_8.m은 답안지가 아니라 내가 수정해야 하는 거라 그냥 놔두고, comment version은 치트시트 같은 거라 거기에 정답 코드랑 주석 넣어줘.”
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">비전공자 응용: “내 레포트 초안 직접 고치지 말고, 논리 약한 문단 옆에 피드백 코멘트만 달아줘.”</div>
+          </div>
+        `
+      },
+      {
+        tag: "CASE 04",
+        title: "내 불편함을 직접 해결하는 작은 도구 만들기",
+        notes: "이게 아까 말한 '자연어 Computational Thinking'의 끝판왕이야. 내가 논문 볼 때 Zotero를 쓰는데, 표지로 한눈에 보는 기능이 아쉬웠거든? 그래서 아예 Plugin을 직접 만들었어. 코드 한 줄 한 줄 내가 짠 게 아니라, PM처럼 요구사항을 던지면서 만든 거야. 그리고 꼭 끝까지 다 만들 필요도 없어. 어제는 하기비스 3.5인치 미니 모니터에 띄울 대시보드 아이디어가 떠올라서, 그냥 개발 전에 AI 시켜서 레이아웃 시안(Mockup)만 5분 만에 먼저 뽑아봤어. 머릿속 아이디어를 눈으로 바로 확인하는 용도로도 진짜 좋아.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">CASE 04 · 문제 해결</span>
+                <h2 class="text-2xl font-bold tracking-tight">“이런 기능 있으면 좋겠는데?” → 직접 제작</h2>
+              </div>
+              <span class="text-xs font-mono muted">10 / 21</span>
+            </div>
+            <div class="grid grid-cols-5 gap-6 my-auto">
+              <div class="col-span-3 card p-6 flex flex-col justify-between gap-4">
+                <div class="space-y-2">
+                  <div class="text-xs font-mono accent font-bold">대표 프로젝트 · zotero-cover-grid</div>
+                  <p class="text-sm leading-relaxed">
+                    논문 관리 프로그램(Zotero)에 표지로 한눈에 보는 뷰가 아쉬워서 <strong>직접 Plugin을 제작</strong>. 코드를 외워 짠 게 아니라, PM처럼 <strong>기획서(PRD)·UX 제약·QA 기준을 자연어로 지시</strong>하며 완성.
+                  </p>
+                </div>
+                <div class="prompt-box p-3.5 text-xs font-mono leading-relaxed">
+                  “UI는 절대 건드리지 마. 지금이 정말 마음에 들거든. 스크롤할 때 사이드바가 줄어드는 부분만 개선하고 싶어.”<br/>
+                  “우리 스탠다드는 영어야. UI 문자열 영어로 다 바꿔놔.”
+                </div>
+              </div>
+              <div class="col-span-2 card p-6 flex flex-col justify-between gap-3">
+                <div class="text-xs font-bold accent uppercase">끝까지 안 만들어도 OK · 아이디어 시안(Mockup)</div>
+                <div class="space-y-2.5 text-xs">
+                  <div class="p-3 rounded-lg bg-[#fef3c7]/60 border border-[#b45309]/40">
+                    <div class="font-bold text-sm mb-0.5">agy-mini-dashboard <span class="text-[11px] font-normal accent">· Mockup</span></div>
+                    <div class="text-[#1f1d1a]">하기비스 3.5인치 미니 모니터용 Agent 대시보드 — 개발 전 아이디어 상태에서 <strong>AI 시켜 레이아웃 시안만 5분 만에</strong> 그려봄</div>
+                  </div>
+                  <div class="p-3 rounded-lg bg-[#f7f4ed] border border-[#e4ddd0]">
+                    <div class="font-bold text-sm mb-0.5">Psybook · brain-3d-viewer</div>
+                    <div class="muted">학과 도서대여 웹서비스 제작, 3D 뇌 뷰어 구상 등</div>
+                  </div>
+                </div>
+                <div class="text-xs muted pt-2 border-t divider">원칙: 이미 좋은 앱이 있으면 쓰고, 딱 하나 아쉬운 기능이나 아이디어 시안만 직접 제작</div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">포인트: 웹 AI는 코드 조각만 주지만, Antigravity는 폴더 생성·테스트·배포까지 끝냄</div>
+          </div>
+        `
+      },
+      {
+        tag: "CASE 04-2",
+        title: "아이디어 시안(Mockup)만 5분 만에 뽑고, 일부러 멈춘 이유",
+        notes: "꼭 끝까지 다 만들 필요도 없어. 어제 내가 AI 채팅창을 여러 개 동시에 돌리다 보니까, 일일이 들어가서 상태 확인하는 게 너무 귀찮은 거야. 그래서 책상 위 하기비스 3.5인치 미니 모니터에 띄울 2x2 상황판 레이아웃만 AI 시켜서 5분 만에 시안(Mockup)으로 뽑아봤어. 근데 왜 여기서 멈추고 더 안 만들었냐고? 솔직히 귀찮기도 하고, 이미 Orca나 GitHub 오픈소스에 잘 만든 게 많거든. 새로운 바퀴 만들 필요 없이, 아이디어만 눈으로 확인하고 접는 것도 진짜 좋은 활용법이야.",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">CASE 04 · 아이디어 시안 (Mockup)</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">하기비스 3.5인치 대시보드: 5분 만에 그려보고, 일부러 멈춘 이유</h2>
+              </div>
+              <span class="text-xs font-mono muted">12 / 24</span>
+            </div>
+            <div class="grid grid-cols-5 gap-5 my-auto">
+              <div class="col-span-3 card p-5 flex flex-col justify-between gap-3">
+                <div class="space-y-2">
+                  <div class="text-xs font-mono accent font-bold">① 왜 이런 생각을 했나? (agy-mini-dashboard)</div>
+                  <p class="text-xs md:text-sm leading-relaxed">
+                    AI 채팅창을 여러 개 동시에 돌릴 때 <strong>일일이 들어가 진행 상태를 확인하는 병목</strong>이 생김 → 책상 위 <strong>하기비스 3.5인치 미니 모니터</strong>를 <strong>1초 만에 파악하는 2×2 상황판(레이더)</strong>으로 쓰면 어떨까 구상.
+                  </p>
+                </div>
+                <div class="p-3 rounded-lg bg-[#f7f4ed] border border-[#e4ddd0] space-y-1.5 text-xs">
+                  <div class="font-bold text-[#1f1d1a]">② 5분 만에 AI로 뽑아본 Mockup (480×320 비율)</div>
+                  <div class="grid grid-cols-2 gap-2 font-mono text-[11px]">
+                    <div class="p-2 rounded bg-[#fffdf9] border border-[#b45309]/50"><span class="accent font-bold">● 입력 대기</span> · zotero-grid (3/5)</div>
+                    <div class="p-2 rounded bg-[#fffdf9] border border-[#e4ddd0]"><span class="muted font-bold">● 작업 중</span> · tech-report (4/5)</div>
+                    <div class="p-2 rounded bg-[#fffdf9] border border-[#e4ddd0]"><span class="muted font-bold">✓ 완료</span> · matlab-week9</div>
+                    <div class="p-2 rounded bg-[#fffdf9] border border-[#e4ddd0]"><span class="muted font-bold">✓ 완료</span> · prompt-retro</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-span-2 card p-5 flex flex-col justify-between gap-3" style="border-top: 4px solid #b45309;">
+                <div class="space-y-2">
+                  <div class="text-xs font-bold accent uppercase">③ 그런데 왜 더 안 만들었나?</div>
+                  <ul class="space-y-2 text-xs text-[#1f1d1a] leading-relaxed">
+                    <li class="flex gap-2"><span class="accent font-bold">1.</span><span>솔직히 끝까지 개발·유지보수하기 <strong>귀찮음</strong></span></li>
+                    <li class="flex gap-2"><span class="accent font-bold">2.</span><span>이미 <strong>Orca</strong>나 GitHub 오픈소스(<code class="bg-[#efeae0] px-1 rounded">Antigravity-Deck</code> 등)에 훌륭한 도구가 많음</span></li>
+                  </ul>
+                </div>
+                <div class="prompt-box p-3 text-xs leading-relaxed">
+                  <strong>“새로운 바퀴를 굳이 만들 필요 없다.”</strong><br/>
+                  <span class="muted">아이디어를 5분 만에 눈으로만 확인하고, 기존 도구를 쓸지 말지 빠르게 판단하는 것도 최고의 AI 활용법!</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">포인트: 개발에 며칠 쏟기 전에 “레이아웃 Mockup만 5분 만에 뽑아 검증”</div>
+          </div>
+        `
+      },
+      {
+        tag: "CASE 05",
+        title: "남이 잘 만든 도구 가져와 내 입맛대로 개조",
+        notes: "근데 모든 걸 처음부터 만들 필요는 없어. 이 심리학 실험 Skill(ptb-exp-skills)도 내가 맨땅에서 만든 게 아니라, 이미 잘 만들어진 걸 가져와서 내 컴퓨터 환경이랑 내 실험 스타일에 맞게 고쳐 쓴 거야. AI한테 '이거 진짜 필요한 옵션 맞아? 공식 문서 찾아서 근거 가져와' 하고 검증시키면서 내 걸로 만드는 거지.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">CASE 05 · 커스터마이징</span>
+                <h2 class="text-2xl font-bold tracking-tight">0에서 다 안 만든다: 기존 Skill 가져와 내 입맛대로 개조</h2>
+              </div>
+              <span class="text-xs font-mono muted">11 / 21</span>
+            </div>
+            <div class="grid grid-cols-2 gap-6 my-auto">
+              <div class="card p-6 space-y-4">
+                <div class="text-xs font-mono accent font-bold">실제 사례 · ptb-exp-skills</div>
+                <h3 class="text-lg font-bold">밀가루부터 안 빻고, 밀키트 사서 간 맞추기</h3>
+                <p class="text-sm muted leading-relaxed">
+                  심리학 실험용 Agent Skill을 0에서 다 만들지 않고, 이미 잘 정리된 구조를 가져와 <strong class="text-[#1f1d1a]">내 환경(Intel Mac / Windows)과 내 실험 기준에 맞게 다듬어 사용</strong>.
+                </p>
+                <div class="p-3 rounded-lg bg-[#f7f4ed] border border-[#e4ddd0] text-xs muted">
+                  예: 기존 관성적 옵션(<code class="text-[#1f1d1a]">ConserveVRAM = 64</code>)을 공식 문서로 검증시켜 불필요한 설정을 직접 걷어냄.
+                </div>
+              </div>
+              <div class="card p-6 flex flex-col justify-between gap-4">
+                <div class="space-y-2">
+                  <div class="text-xs font-bold muted uppercase">실제로 내가 검증시킨 Prompt</div>
+                  <div class="prompt-box p-4 text-xs font-mono leading-relaxed">
+                    “과연 인텔맥 호환성 때문일까? 없어도 되는 건 없니?<br/>
+                    공식 데모나 실제 예시 코드 가져와. 아니면 안 믿어.”
+                  </div>
+                </div>
+                <div class="pt-3 border-t divider text-xs md:text-sm leading-relaxed space-y-1.5">
+                  <div><strong class="accent">비전공자 검증 꿀팁:</strong> 코드를 다 못 읽어도 괜찮다!</div>
+                  <div class="text-xs muted">① <strong>“공식 문서 근거 가져와”</strong>로 되묻고, ② 작업 후 AI에게 <strong>실제 실행 테스트(<code class="text-[#1f1d1a]">verify</code>) + 자체 코드 리뷰(<code class="text-[#1f1d1a]">open-code-review</code>)</strong>까지 시키면 엉터리 결과물을 걸러낼 수 있음.</div>
+                </div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">포인트: GitHub·커뮤니티의 좋은 템플릿을 가져와 AI와 함께 내 환경에 딱 맞추기</div>
+          </div>
+        `
+      },
+      {
+        tag: "CASE 06",
+        title: "나만의 AI 사용설명서 (AGENTS.md)",
+        notes: "웹 AI 쓰다 보면 제일 짜증 나는 게, 새 채팅창 열 때마다 '쉽게 설명해줘', '반말하지 마', '이거 먼저 물어보고 해' 매번 다시 말해야 하잖아? Antigravity는 AGENTS.md라는 메모장 같은 파일에 내 취향을 한 번만 적어두면 끝이야. 난 아예 '무조건 바로 하지 말고 먼저 나한테 질문해', '쉬운 한국어로 3줄 안에 말해'를 박아뒀어. 내 전용 매뉴얼을 쥐여주는 거지.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">CASE 06 · 규칙화</span>
+                <h2 class="text-2xl font-bold tracking-tight">매번 잔소리 안 해도 되는 “나만의 AI 사용설명서”</h2>
+              </div>
+              <span class="text-xs font-mono muted">12 / 21</span>
+            </div>
+            <div class="grid grid-cols-2 gap-5 my-auto">
+              <div class="card p-5 space-y-2">
+                <div class="text-xs font-bold accent">규칙 01 · 역질문 먼저</div>
+                <div class="text-base font-bold">“바로 실행하지 말고 먼저 물어봐”</div>
+                <p class="text-xs muted leading-relaxed">새 요청을 받으면 AI가 자기 멋대로 고치지 않고, 먼저 내 의도를 확인하고 선택지를 던지도록 고정.</p>
+              </div>
+              <div class="card p-5 space-y-2">
+                <div class="text-xs font-bold accent">규칙 02 · 쉬운 한국어</div>
+                <div class="text-base font-bold">“전문 용어 빼고 3줄 안에 설명해”</div>
+                <p class="text-xs muted leading-relaxed">개발 용어를 잔뜩 늘어놓지 않고, 왜 에러가 났고 다음엔 뭘 하면 되는지 쉬운 말로 요약.</p>
+              </div>
+              <div class="card p-5 space-y-2">
+                <div class="text-xs font-bold accent">규칙 03 · 매체 맞춤</div>
+                <div class="text-base font-bold">“메일 초안에 * 기호 넣지 마”</div>
+                <p class="text-xs muted leading-relaxed">일반 텍스트 메일에 Markdown 별표가 섞이는 짜증 나는 습관을 규칙 한 줄로 영구 차단.</p>
+              </div>
+              <div class="card p-5 space-y-2">
+                <div class="text-xs font-bold accent">규칙 04 · 의견 vs 실행 구분</div>
+                <div class="text-base font-bold">“의견만 물을 땐 파일 만들지 마”</div>
+                <p class="text-xs muted leading-relaxed">가볍게 생각만 물어봤는데 거창하게 웹 검색하고 문서 생성하는 과잉 행동을 방지.</p>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">실제 파일: workspace/AGENTS.md — 메모장처럼 한 줄씩 추가할수록 AI가 나한테 딱 맞춰짐</div>
+          </div>
+        `
+      },
+      {
+        tag: "CASE 06-2",
+        title: "폴더 구조가 중요한 이유: 폴더별 Agent 행동 제한",
+        notes: "여기서 진짜 중요한 팁 하나. 폴더를 예쁘게 나누는 게 그냥 정리병 때문이 아니야. Antigravity는 폴더마다 AGENTS.md를 따로 둘 수 있거든. 즉, '어느 폴더에서 일하느냐'에 따라 AI의 성격이랑 행동 제한선을 완전히 다르게 걸 수 있어. 공통 규칙은 맨 위 폴더에 두고, 프로젝트별 세부 제한은 각 폴더 안에 따로 적어두는 거지.",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">CASE 06 · 폴더 구조 설계</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">폴더를 나누는 진짜 이유: 폴더별 Agent 행동 제한</h2>
+              </div>
+              <span class="text-xs font-mono muted">15 / 26</span>
+            </div>
+            <div class="grid grid-cols-5 gap-5 my-auto">
+              <div class="col-span-3 card p-5 space-y-2.5">
+                <div class="text-xs font-bold accent font-mono">내 실제 Workspace 폴더 구조</div>
+                <div class="p-3.5 rounded-lg bg-[#efeae0] font-mono text-xs leading-relaxed text-[#292524]">
+                  workspace/<br/>
+                  ├── <strong class="text-[#b45309]">AGENTS.md</strong> <span class="text-[#6b655c]">← 전체 공통 규칙 (쉬운 설명·역질문)</span><br/>
+                  ├── zotero-cover-grid/ <span class="text-[#6b655c]">← Plugin 개발 (+ 전용 AGENTS.md)</span><br/>
+                  ├── Matlab_study_KNU/ <span class="text-[#6b655c]">← 전공 학습 (+ 전용 AGENTS.md)</span><br/>
+                  ├── ptb-exp-skills/ <span class="text-[#6b655c]">← 실험 Skill 커스터마이징</span><br/>
+                  ├── agy-mini-dashboard/ <span class="text-[#6b655c]">← 5분 아이디어·Mockup</span><br/>
+                  ├── reports/prompt-retro/ <span class="text-[#6b655c]">← 새벽 자동 회고 저장소</span><br/>
+                  └── scripts/ <span class="text-[#6b655c]">← 로그 추출 등 보조 스크립트</span>
+                </div>
+              </div>
+              <div class="col-span-2 card p-5 flex flex-col justify-between gap-3" style="border-top: 4px solid #b45309;">
+                <div class="space-y-2">
+                  <div class="text-xs font-bold accent uppercase">규칙이 적용되는 3단계 계층</div>
+                  <div class="space-y-2 text-xs">
+                    <div class="p-2.5 rounded bg-[#f7f4ed] border border-[#e4ddd0]"><strong>1층 · 전역 규칙</strong><div class="muted">모든 작업 공통 (검증·코드 리뷰)</div></div>
+                    <div class="p-2.5 rounded bg-[#f7f4ed] border border-[#e4ddd0]"><strong>2층 · workspace/AGENTS.md</strong><div class="muted">내 기본 말투·안전장치·역질문</div></div>
+                    <div class="p-2.5 rounded bg-[#fef3c7]/70 border border-[#b45309]/50"><strong class="accent">3층 · 각 폴더별 AGENTS.md</strong><div class="text-[#1f1d1a]">그 폴더에서만 작동하는 전용 제한!</div></div>
+                  </div>
+                </div>
+                <div class="text-xs muted pt-2 border-t divider">같은 AI라도 폴더만 바꾸면 성격이 딱 바뀜</div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">
+              <strong class="accent">Industry Standard:</strong> 폴더별 <code class="text-[#1f1d1a]">AGENTS.md</code>(또는 <code class="text-[#1f1d1a]">CLAUDE.md</code>)로 AI 행동 반경을 통제하는 건 Agentic Coding 전반의 표준 세팅
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "CASE 06-3",
+        title: "실제 폴더별 Agent 행동 제한 예시 4가지",
+        notes: "실제로 내가 폴더마다 어떻게 제한을 다르게 걸어놨는지 보면 바로 감 올 거야. 개발 폴더에서는 UI 건드리지 말고 영어로만 짜라고 묶어두고, MATLAB 공부 폴더에서는 내 연습 파일 원본 건드리지 말고 힌트 주석만 달라고 제한해. 반대로 자동화 폴더에서는 역질문 건너뛰고 새벽에 알아서 끝내라고 풀어주고, 아이디어 폴더에선 무거운 개발 말고 5분 시안만 뽑게 해. 비전공자도 '과제 폴더 / 동아리 폴더 / 개인 메모 폴더' 이렇게만 나눠도 AI가 훨씬 말을 잘 들어.",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">CASE 06 · 폴더별 행동 제한</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">같은 AI, 다른 울타리: 내 폴더 4곳의 실제 사용법</h2>
+              </div>
+              <span class="text-xs font-mono muted">16 / 26</span>
+            </div>
+            <div class="grid grid-cols-2 gap-4 my-auto text-xs">
+              <div class="card p-5 space-y-2" style="border-left: 4px solid #b45309;">
+                <div class="flex items-center justify-between"><span class="font-mono font-bold accent">zotero-cover-grid/</span><span class="muted">개발·배포용</span></div>
+                <div class="font-bold text-sm">엄격한 품질·UI 고정 모드</div>
+                <p class="muted leading-relaxed">• 모든 UI 문자열 영어 표준 · 기존 디자인 절대 수정 금지<br/>• 기능 수정 후 테스트(<code class="text-[#1f1d1a]">vitest</code>) 통과 필수</p>
+              </div>
+              <div class="card p-5 space-y-2" style="border-left: 4px solid #b45309;">
+                <div class="flex items-center justify-between"><span class="font-mono font-bold accent">Matlab_study_KNU/</span><span class="muted">전공 학습용</span></div>
+                <div class="font-bold text-sm">1:1 과외·원본 보호 모드</div>
+                <p class="muted leading-relaxed">• 내가 풀어야 할 원본 파일 수정 금지 (힌트 주석만)<br/>• CSV 한글 컬럼명 허용 · ESC 종료 시 자동 저장 보장</p>
+              </div>
+              <div class="card p-5 space-y-2" style="border-left: 4px solid #6b655c;">
+                <div class="flex items-center justify-between"><span class="font-mono font-bold text-[#1f1d1a]">reports/prompt-retro/</span><span class="muted">무인 자동화용</span></div>
+                <div class="font-bold text-sm">질문 없이 바로 실행 모드</div>
+                <p class="muted leading-relaxed">• 사전 역질문 게이트 생략 → 새벽 3시 자동 실행<br/>• 리포트 생성 후 자동으로 GitHub 커밋·푸시까지 완료</p>
+              </div>
+              <div class="card p-5 space-y-2" style="border-left: 4px solid #6b655c;">
+                <div class="flex items-center justify-between"><span class="font-mono font-bold text-[#1f1d1a]">agy-mini-dashboard/</span><span class="muted">아이디어·시안용</span></div>
+                <div class="font-bold text-sm">가벼운 Mockup 스케치 모드</div>
+                <p class="muted leading-relaxed">• 무거운 백엔드·패키지 설치 금지<br/>• 아이디어 문서(<code class="text-[#1f1d1a]">IDEA.md</code>) + 5분 레이아웃 시안만 가볍게 확인</p>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[#fef3c7]/70 border border-[#b45309]/40 text-xs text-[#1f1d1a]">
+              <strong class="accent">비전공자 응용:</strong> <code class="bg-[#fffdf9] px-1 rounded">전공_과제/</code> (피드백만, 대신 쓰기 금지) · <code class="bg-[#fffdf9] px-1 rounded">동아리_공지/</code> (초안 작성 허용)처럼 폴더만 나눠도 안전하게 통제 가능!
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "CASE 07",
+        title: "내 AI 사용 습관을 스스로 복기하는 자동 회고",
+        notes: "솔직히 고백하면, 나 이거 매일 새벽에 쌓이는 회고 리포트 직접 잘 안 봐. 대신 이렇게 기록만 쭉 쌓아두고, 가끔 AI한테 '쌓인 회고 보고 네가 고칠 점이나 AGENTS.md에 반영할 거 찾아와'라고 시켜. AGENTS.md는 한 번 쓰고 끝이 아니라 능동적이고 유기적으로 간결하게 유지해 가는 거거든. 심지어 오늘 이 PPT 사례도 AI가 이 리포트를 읽고 다 뽑아온 거야.",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">CASE 07 · 메타 활용</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">매일 새벽 3시, 내 AI 대화를 스스로 복기하는 자동 회고</h2>
+              </div>
+              <span class="text-xs font-mono muted">13 / 21</span>
+            </div>
+            <div class="grid grid-cols-5 gap-5 my-auto">
+              <div class="col-span-2 card p-5 flex flex-col justify-between gap-3">
+                <div class="space-y-2.5">
+                  <div class="text-xs font-mono accent font-bold">prompt-retro-reports</div>
+                  <h3 class="text-lg font-bold leading-snug">어제 대화가 왜 꼬였는지 AI가 아침마다 코칭</h3>
+                  <p class="text-xs muted leading-relaxed">
+                    전날 대화 로그를 자동 분석해 마찰 지점, Prompt 개선안, 그리고 <code class="text-[#1f1d1a]">AGENTS.md</code>에 추가할 규칙 후보까지 제안.
+                  </p>
+                </div>
+                <div class="p-3 rounded-lg bg-[#fef3c7]/60 border border-[#e4ddd0] text-xs leading-relaxed">
+                  <strong class="accent">솔직한 활용법:</strong> 사실 이 리포트, <strong>내가 직접 잘 안 본다.</strong> 기록만 쌓아두고 AI에게 <strong>“네가 고칠 점 찾아와”</strong>라고 시키며 <code class="text-[#1f1d1a]">AGENTS.md</code>를 유기적·간결하게 유지하는 용도.
+                </div>
+              </div>
+              <div class="col-span-3 card p-5 flex flex-col justify-between gap-2.5" style="background:#fffdf9; border-color:#d6cdbc;">
+                <div class="flex items-center justify-between pb-2 border-b divider text-[11px] font-mono">
+                  <span class="font-bold text-[#1f1d1a]">📄 reports/prompt-retro/2026-W48.md (실제 출력 발췌)</span>
+                  <span class="pill px-2 py-0.5 rounded">자동 생성 · 03:00 AM</span>
+                </div>
+                <div class="text-xs space-y-2 leading-snug">
+                  <div class="flex gap-2 text-[11px] font-mono muted">
+                    <span class="px-2 py-0.5 rounded bg-[#efeae0] text-[#1f1d1a]">분석 세션 7개</span>
+                    <span class="px-2 py-0.5 rounded bg-[#efeae0] text-[#1f1d1a]">중도 교정 19건</span>
+                    <span class="px-2 py-0.5 rounded bg-[#efeae0] text-[#1f1d1a]">무인 Schedule 4개</span>
+                  </div>
+                  <div class="p-2.5 rounded bg-[#f7f4ed] border border-[#e4ddd0]">
+                    <div class="font-bold text-[11px] muted mb-0.5">① 탐지된 마찰 패턴</div>
+                    <div>• 의견만 물었는데 AI가 장시간 웹 검증 시도 · 메일 초안에 <code class="bg-[#efeae0] px-1 rounded">*</code> 기호 삽입</div>
+                  </div>
+                  <div class="prompt-box p-2.5 text-[11px] font-mono">
+                    <strong>② Before:</strong> “메일 초안 작성 좀. 기존 보낸 메일 확인해봐” (5턴 왕복)<br/>
+                    <strong>→ After:</strong> “최근 메일 양식대로 초안 2건(발송 금지, <code class="px-0.5">*</code> 금지, BCC 포함) 작성해줘”
+                  </div>
+                  <div class="p-2.5 rounded bg-[#f7f4ed] border border-[#e4ddd0]">
+                    <div class="font-bold text-[11px] accent mb-0.5">③ AGENTS.md 규칙 후보 제안 → 실제 채택됨</div>
+                    <div class="font-mono text-[11px] text-[#292524]">- Opinion vs. Execution: 의견만 물을 땐 파일 생성·과잉 검증 금지</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">비전공자 응용: 매주 금요일 “이번 주 내가 작업한 내용 요약해서 주간 회고 써줘”</div>
+          </div>
+        `
+      },
+      {
+        tag: "CHEAT SHEET",
+        title: "몰라서 못 쓰는 Antigravity 기능 Cheat Sheet",
+        notes: "아, 그리고 나도 솔직히 귀찮아서 매번 다 쓰진 않는데, 비전공자 입장에선 기능이 있는 줄 몰라서 못 쓰는 게 진짜 많거든? 다 외울 필요 없고 딱 이 표만 저장해 둬. 특히 처음엔 뭘 시킬지 모를 때 /grill-me 쳐서 AI한테 질문해 달라고 하거나, 파일 건드리기 무서울 때 /plan으로 계획부터 보라고 하면 훨씬 편해. Gmail이나 구글 문서·슬라이드, Canva 같은 것도 /plugin에서 연결해 두면 복붙 지옥에서 벗어날 수 있어.",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">CHEAT SHEET · 기능 가이드</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">몰라서 못 쓰는 Antigravity 기능, 이럴 때 써라</h2>
+              </div>
+              <span class="text-xs font-mono muted">14 / 21</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 my-auto text-xs">
+              <div class="card p-3.5 flex items-start gap-3">
+                <span class="pill px-2 py-0.5 rounded font-mono shrink-0">/grill-me</span>
+                <div><div class="font-bold text-sm">뭘 시킬지 막막할 때</div><div class="muted">AI가 먼저 질문 몇 개를 던져 내 아이디어를 정리해 줌</div></div>
+              </div>
+              <div class="card p-3.5 flex items-start gap-3">
+                <span class="pill px-2 py-0.5 rounded font-mono shrink-0">/plan</span>
+                <div><div class="font-bold text-sm">파일 바로 건드리면 무서울 때</div><div class="muted">실행 전 단계별 계획표만 먼저 보여주고 내 허락 후 실행</div></div>
+              </div>
+              <div class="card p-3.5 flex items-start gap-3">
+                <span class="pill px-2 py-0.5 rounded font-mono shrink-0">/automation</span>
+                <div><div class="font-bold text-sm">매일·매주 반복 업무가 귀찮을 때</div><div class="muted">정해진 시간에 알아서 뉴스 요약·정리 등 자동 실행</div></div>
+              </div>
+              <div class="card p-3.5 flex items-start gap-3">
+                <span class="pill px-2 py-0.5 rounded font-mono shrink-0">/browser</span>
+                <div><div class="font-bold text-sm">웹사이트 클릭·조사가 귀찮을 때</div><div class="muted">내 크롬 브라우저 화면을 AI가 직접 보고 클릭·입력</div></div>
+              </div>
+              <div class="card p-3.5 flex items-start gap-3">
+                <span class="pill px-2 py-0.5 rounded font-mono shrink-0">/plugin</span>
+                <div><div class="font-bold text-sm">Gmail·Docs·Slides·Canva 연결</div><div class="muted">복붙 없이 평소 쓰는 앱을 Marketplace에서 바로 연동</div></div>
+              </div>
+              <div class="card p-3.5 flex items-start gap-3">
+                <span class="pill px-2 py-0.5 rounded font-mono shrink-0">/compact</span>
+                <div><div class="font-bold text-sm">대화가 길어져 앞 내용을 까먹을 때</div><div class="muted">지금까지 대화를 핵심만 압축해서 가볍게 이어감</div></div>
+              </div>
+              <div class="card p-3.5 flex items-start gap-3">
+                <span class="pill px-2 py-0.5 rounded font-mono shrink-0">/learn</span>
+                <div><div class="font-bold text-sm">고쳐준 취향을 계속 기억시킬 때</div><div class="muted">“다음에도 이렇게 해줘”를 내 규칙·Skill로 영구 저장</div></div>
+              </div>
+              <div class="card p-3.5 flex items-start gap-3">
+                <span class="pill px-2 py-0.5 rounded font-mono shrink-0">Artifact</span>
+                <div><div class="font-bold text-sm">깔끔한 문서·차트로 보고 싶을 때</div><div class="muted">채팅창 대신 공유·보관하기 좋은 리포트나 Interactive 화면 생성</div></div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">다 외울 필요 없음 — “필요한 순간에 슬래시(/) 한 번 눌러서 찾기”</div>
+          </div>
+        `
+      },
+      {
+        tag: "SETUP",
+        title: "초기 세팅 최소 4단계",
+        notes: "유튜브에 초기 세팅 영상 검색하면 개발자 기준으로 30분씩 떠들어서 보다가 바로 끄게 되거든. 처음엔 딱 이 4가지만 해. 전용 폴더 하나 열고, AGENTS.md에 안전장치 3줄 적어두고, 평소 쓰는 앱 하나만 연결. 그러다 막히면 유튜브 뒤지지 말고 그냥 Antigravity 채팅창에 '나 초보인데 이거 어떻게 세팅해?' 물어봐. 얘가 자기 사용법을 제일 잘 알아.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">SETUP · 초기 설정</span>
+                <h2 class="text-2xl font-bold tracking-tight">유튜브 30분 보지 말고, 딱 이 4단계만</h2>
+              </div>
+              <span class="text-xs font-mono muted">15 / 21</span>
+            </div>
+            <div class="grid grid-cols-2 gap-5 my-auto">
+              <div class="card p-6 flex items-start gap-4">
+                <div class="w-9 h-9 rounded-full pill flex items-center justify-center shrink-0 text-sm">1</div>
+                <div class="space-y-1.5">
+                  <div class="text-base font-bold">전용 폴더 1개 열기 (Workspace)</div>
+                  <p class="text-xs muted leading-relaxed">바탕화면 전체 말고 <code class="text-[#1f1d1a]">my-ai-work</code> 같은 전용 폴더 하나만 만들어서 열기. (AI가 내 파일을 안전하게 읽는 첫 단추)</p>
+                </div>
+              </div>
+              <div class="card p-6 flex items-start gap-4">
+                <div class="w-9 h-9 rounded-full pill flex items-center justify-center shrink-0 text-sm">2</div>
+                <div class="space-y-1.5">
+                  <div class="text-base font-bold">안전장치 3줄 적기 (AGENTS.md)</div>
+                  <p class="text-xs muted leading-relaxed">“쉬운 한국어로 설명해 / 내 허락 없이 파일 수정·삭제하지 마 / 모르면 먼저 질문해” 딱 3줄만 메모.</p>
+                </div>
+              </div>
+              <div class="card p-6 flex items-start gap-4">
+                <div class="w-9 h-9 rounded-full pill flex items-center justify-center shrink-0 text-sm">3</div>
+                <div class="space-y-1.5">
+                  <div class="text-base font-bold">쓰는 앱 딱 1개만 연결 (/plugin)</div>
+                  <p class="text-xs muted leading-relaxed">처음부터 다 깔지 말고 Gmail·Google Drive 중 내가 제일 자주 쓰는 것 딱 하나만 로그인.</p>
+                </div>
+              </div>
+              <div class="card p-6 flex items-start gap-4" style="border-color:#b45309;">
+                <div class="w-9 h-9 rounded-full pill flex items-center justify-center shrink-0 text-sm">4</div>
+                <div class="space-y-1.5">
+                  <div class="text-base font-bold">막히면 Antigravity한테 직접 질문</div>
+                  <p class="text-xs text-[#1f1d1a] leading-relaxed">“나 완전 초보인데 [원하는 것] 세팅하는 법 단계별로 알려줘.” <strong>내장 가이드가 있어서 유튜브보다 정확함.</strong></p>
+                </div>
+              </div>
+            </div>
+            <div class="p-3 rounded-lg bg-[#fef3c7]/70 border border-[#b45309]/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span><strong class="accent">🎓 대학생 꿀팁:</strong> 지금 <strong>Google AI Pro 대학생 할인</strong> 혜택이 있으니, 학교 이메일 인증으로 부담 없이 넉넉한 Quota부터 챙겨두기!</span>
+              <span class="muted">유튜브는 4단계 써본 뒤에 찾아봐도 충분</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "GIT & GITHUB",
+        title: "Git & GitHub 10초 정리",
+        notes: "아, 그리고 주변에서 Git이니 GitHub니 해서 겁먹을 수 있는데, 비전공자는 딱 두 개만 알면 돼. Git은 게임 세이브 포인트야. AI가 파일 잘못 건드려도 언제든 직전으로 되돌릴 수 있는 타임머신. GitHub는 그걸 올려두는 Google Drive이자, 내가 만든 웹페이지를 공짜로 띄워주는 곳이야. 명령어 외울 필요도 없어. 그냥 채팅창에 'GitHub에 백업해줘', '방금 전으로 되돌려줘' 하면 알아서 다 해줘.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">BASICS · 안전장치</span>
+                <h2 class="text-2xl font-bold tracking-tight">개발자 용어 같지만 별거 아님: Git & GitHub 10초 정리</h2>
+              </div>
+              <span class="text-xs font-mono muted">16 / 21</span>
+            </div>
+            <div class="grid grid-cols-2 gap-6 my-auto">
+              <div class="card p-7 space-y-3" style="border-top: 4px solid #b45309;">
+                <div class="text-xs font-mono accent font-bold">GIT = 작업 타임머신</div>
+                <h3 class="text-xl font-bold">게임의 ‘세이브 포인트’</h3>
+                <p class="text-sm muted leading-relaxed">
+                  AI가 내 파일을 잘못 고치거나 망쳐도 걱정할 필요 없음. <strong class="text-[#1f1d1a]">5분 전, 어제 버전으로 언제든 버튼 한 번에 되돌리는 안전장치.</strong>
+                </p>
+              </div>
+              <div class="card p-7 space-y-3" style="border-top: 4px solid #6b655c;">
+                <div class="text-xs font-mono muted font-bold">GITHUB = 작업물 전용 Cloud</div>
+                <h3 class="text-xl font-bold">Google Drive + 무료 웹사이트</h3>
+                <p class="text-sm muted leading-relaxed">
+                  내 작업물을 Cloud에 백업해 집·학교 컴퓨터에서 이어 쓰고, 내가 만든 HTML·웹페이지를 <strong class="text-[#1f1d1a]">공짜 링크로 띄우는 곳.</strong>
+                </p>
+              </div>
+            </div>
+            <div class="prompt-box p-4 text-sm font-mono">
+              명령어 외울 필요 없음 → <strong>“지금 상태 저장하고 GitHub에 올려줘” / “방금 수정한 거 전으로 되돌려줘”</strong>
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "REMOTE TIP",
+        title: "안 쓰는 노트북을 원격 VM처럼 쓰기",
+        notes: "이거 진짜 꿀팁인데, AI한테 내 컴퓨터 권한 주는 게 찝찝하고 파일 지워질까 봐 무섭잖아? 나도 사실 내 메인 노트북에선 잘 안 켜. 기숙사에 안 쓰는 맥북 프로 하나 놔두고 원격으로 붙어서 써. VM처럼 권한 다 줘버리고 파일 삭제 걱정 없이 마음껏 굴리는 거지. 혹시 집에 놀고 있는 옛날 노트북 있으면 그렇게 원격 머신으로 쓰면 진짜 마음 편해.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">PRO TIP · 원격 활용</span>
+                <h2 class="text-2xl font-bold tracking-tight">파일 날아갈까 봐 무섭다면? 안 쓰는 노트북을 원격 머신으로</h2>
+              </div>
+              <span class="text-xs font-mono muted">17 / 21</span>
+            </div>
+            <div class="grid grid-cols-5 gap-6 my-auto">
+              <div class="col-span-3 card p-6 flex flex-col justify-between gap-4" style="border-top: 4px solid #b45309;">
+                <div class="space-y-2">
+                  <div class="text-xs font-bold accent uppercase">내 실제 운영 방식</div>
+                  <h3 class="text-xl font-bold leading-snug">기숙사 맥북 프로 = 나만의 VM</h3>
+                  <p class="text-sm muted leading-relaxed">
+                    사실 내 메인 노트북에선 Antigravity를 잘 안 켠다. 기숙사에 <strong class="text-[#1f1d1a]">안 쓰는 맥북 프로를 켜두고 원격으로 접속</strong>해서 쓴다.
+                  </p>
+                </div>
+                <div class="prompt-box p-3.5 text-xs leading-relaxed">
+                  중요한 개인 파일이 없으니 <strong>모든 권한을 다 열어줘도 파일 삭제·오염 걱정 0%</strong> — 마음껏 자동화와 실험을 굴릴 수 있음.
+                </div>
+              </div>
+              <div class="col-span-2 card p-6 flex flex-col justify-between text-sm">
+                <div class="space-y-3">
+                  <div class="text-xs font-bold muted uppercase">원격 활용의 장점</div>
+                  <ul class="space-y-2.5 text-xs text-[#1f1d1a]">
+                    <li class="flex gap-2"><span class="accent font-bold">✓</span><span>메인 컴퓨터와 작업 환경이 완전히 격리됨</span></li>
+                    <li class="flex gap-2"><span class="accent font-bold">✓</span><span>카페·강의실·모바일 어디서든 원격 지시</span></li>
+                    <li class="flex gap-2"><span class="accent font-bold">✓</span><span>24시간 켜두고 새벽 자동화 Schedule 실행</span></li>
+                  </ul>
+                </div>
+                <div class="pt-3 border-t divider text-xs muted">
+                  집에 놀고 있는 옛날 노트북이 있다면 최고의 AI 전용 머신!
+                </div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">없으면 내 노트북 안에 전용 폴더 1개 + Git 백업만으로도 충분히 안전함</div>
+          </div>
+        `
+      },
+      {
+        tag: "VOICE MODE",
+        title: "타자 치기 귀찮을 땐 Voice Interactive Mode",
+        notes: "솔직히 긴 생각 정리해서 타자 치는 것도 귀찮을 때 많잖아? 그럴 땐 음성 인터랙티브 모드를 켜고 그냥 친구랑 통화하듯이 떠들면 돼. 나도 Zotero 기능 고민하거나 자동화 아이디어 짤 때 말로 엄청 떠들어. 딱 두 가지만 기억하면 돼. '지금 바로 작업하지 말고 아이디어만 얘기하자'고 먼저 말해주는 거랑, 주제 바뀔 때 '앞에 얘기는 잊고 새 얘기하자'고 끊어주는 거. 이러면 진짜 회의 파트너 같아.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">PRO TIP ② · Voice Mode</span>
+                <h2 class="text-2xl font-bold tracking-tight">타자 치기 귀찮을 땐 “Voice Interactive Mode”</h2>
+              </div>
+              <span class="text-xs font-mono muted">18 / 21</span>
+            </div>
+            <div class="grid grid-cols-2 gap-6 my-auto">
+              <div class="card p-6 space-y-3" style="border-top: 4px solid #b45309;">
+                <div class="text-xs font-bold accent uppercase">언제 쓰면 최고인가?</div>
+                <ul class="space-y-2.5 text-sm text-[#1f1d1a]">
+                  <li class="flex gap-2"><span class="accent font-bold">✓</span><span>머릿속 아이디어가 아직 덜 정리됐을 때 (Brainstorming)</span></li>
+                  <li class="flex gap-2"><span class="accent font-bold">✓</span><span>타자 치기 귀찮거나 이동·휴식 중 원격 머신에 지시할 때</span></li>
+                  <li class="flex gap-2"><span class="accent font-bold">✓</span><span>프로젝트 방향(예: Zotero UX·자동화 구조)을 회의하듯 토론</span></li>
+                </ul>
+              </div>
+              <div class="card p-6 flex flex-col justify-between gap-4" style="border-top: 4px solid #6b655c;">
+                <div class="text-xs font-bold muted uppercase">실전 사용 꿀팁 2가지</div>
+                <div class="space-y-3">
+                  <div class="prompt-box p-3 text-xs font-mono leading-relaxed">
+                    <strong>① 아이디어 단계 선 긋기:</strong><br/>
+                    “지금 바로 파일 만들지 말고, 그냥 Brainstorming이니까 의견만 말해줘.”
+                  </div>
+                  <div class="prompt-box p-3 text-xs font-mono leading-relaxed">
+                    <strong>② 주제 바꿀 때 맥락 리셋:</strong><br/>
+                    “이전 얘기는 잊고, 이제 새 주제로 넘어갈게.”
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">팁: 원격 머신 + 음성 모드를 같이 쓰면 누워서도 작업 기획부터 실행까지 가능</div>
+          </div>
+        `
+      },
+      {
+        tag: "START NOW",
+        title: "오늘 당장 따라 해보는 비전공자 3단계",
+        notes: "자, 이제 네가 오늘 집에 가서 당장 해볼 수 있는 거 딱 3단계로 줄여줄게. 처음부터 Plugin 만들 생각 절대 하지 마. Level 1은 그냥 네 과제나 자료 쌓인 폴더 하나 열어서 '안에 뭐 있는지 표로 정리해줘'만 시켜봐. 내 파일을 직접 읽는다는 감각이 오면 그때부터 Level 2, Level 3는 자연스럽게 아이디어가 떠오를 거야.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">START NOW · 입문 코스</span>
+                <h2 class="text-2xl font-bold tracking-tight">거창한 거 말고, 오늘 딱 5분만 이거부터 해봐</h2>
+              </div>
+              <span class="text-xs font-mono muted">19 / 21</span>
+            </div>
+            <div class="grid grid-cols-3 gap-5 my-auto">
+              <div class="card p-5 flex flex-col justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs"><span class="font-bold accent">LEVEL 1</span><span class="muted font-mono">오늘 · 5분</span></div>
+                  <div class="text-base font-bold">내 폴더 정리·요약</div>
+                </div>
+                <div class="prompt-box p-3 text-xs font-mono leading-relaxed">
+                  “이 폴더 안에 어떤 파일들이 있는지 표로 정리해주고, 파일 이름 깔끔하게 정리할 계획만 먼저 보여줘. (허락 전엔 건드리지 마)”
+                </div>
+              </div>
+              <div class="card p-5 flex flex-col justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs"><span class="font-bold accent">LEVEL 2</span><span class="muted font-mono">이번 주 · 15분</span></div>
+                  <div class="text-base font-bold">내 양식대로 초안 쓰기</div>
+                </div>
+                <div class="prompt-box p-3 text-xs font-mono leading-relaxed">
+                  “내가 예전에 쓴 보고서/메일 양식 참고해서 이번 주 버전 초안만 써줘. 말투는 정중하지만 너무 딱딱하지 않게.”
+                </div>
+              </div>
+              <div class="card p-5 flex flex-col justify-between gap-4" style="border-color:#b45309;">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs"><span class="font-bold accent">LEVEL 3</span><span class="muted font-mono">익숙해지면 · 30분</span></div>
+                  <div class="text-base font-bold">매주 알아서 오는 자동 리포트</div>
+                </div>
+                <div class="prompt-box p-3 text-xs font-mono leading-relaxed">
+                  “매주 월요일 아침 8시에 내 관심 분야 최신 뉴스·공고 5개만 요약해서 내 폴더에 주간 리포트 파일로 저장해줘.”
+                </div>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[#fef3c7]/70 border border-[#b45309]/40 text-xs text-[#1f1d1a]">
+              <strong class="accent">원칙 · 새로운 바퀴를 만들지 마라:</strong> 이미 NotebookLM 같은 훌륭한 도구나 GitHub 오픈소스가 있다면 가져다 쓰고, <strong>기존 툴이 못 해주는 내 루틴만 자동화</strong>하기!
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "BEYOND · VIDEO",
+        title: "확장: 이제는 동영상 편집·제작까지 오픈소스 + AI로",
+        notes: "그리고 이게 문서나 PPT에서 끝나는 게 아니야. 요즘은 프리미어나 애프터이펙트 같은 무거운 편집 툴 대신, FFmpeg(ffmpeg-skill)나 Remotion 같은 오픈소스에 Agent Skill을 붙여서 말로 동영상을 편집하고 제작해. FFmpeg은 원래 명령어가 엄청 복잡해서 개발자도 외우기 힘든 영상 편집 엔진인데, ffmpeg-skill을 붙이면 '이 영상 10초~30초만 자르고 자막 입혀서 용량 줄여줘' 하면 끝이야. Remotion으로는 모션 그래픽 발표 영상까지 코드로 뽑고. 이제 영상까지 자연어로 다루는 시대가 열린 거지.",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">BEYOND · 어디까지 확장되나?</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">이제는 동영상 편집·제작까지 오픈소스 + AI로 하는 시대</h2>
+              </div>
+              <span class="text-xs font-mono muted">24 / 27</span>
+            </div>
+            <div class="grid grid-cols-2 gap-5 my-auto">
+              <div class="card p-6 space-y-3" style="border-top: 4px solid #b45309;">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono accent font-bold">FFmpeg · ffmpeg-skill</span>
+                  <span class="pill text-[11px] px-2 py-0.5 rounded">영상·오디오 만능 편집</span>
+                </div>
+                <h3 class="text-lg font-bold">복잡한 명령어 없이 말로 영상 편집</h3>
+                <p class="text-xs muted leading-relaxed">
+                  원래는 옵션이 너무 복잡해 전문가만 쓰던 오픈소스 영상 엔진 <strong>FFmpeg</strong>에 <code class="text-[#1f1d1a]">ffmpeg-skill</code>을 붙여 <strong>컷 편집·합치기·자막·압축·음성 추출</strong>을 자연어로 처리.
+                </p>
+                <div class="prompt-box p-2.5 text-[11px] font-mono">
+                  “이 발표 녹화 영상에서 1분~3분 구간만 자르고, 자막 입혀서 카톡으로 보낼 수 있게 용량 줄여줘.”
+                </div>
+              </div>
+              <div class="card p-6 space-y-3" style="border-top: 4px solid #6b655c;">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono muted font-bold">Remotion · Manim</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] bg-[#efeae0] text-[#292524] font-semibold">코드로 영상 생성</span>
+                </div>
+                <h3 class="text-lg font-bold">모션 그래픽 · 발표 · 개념 애니메이션</h3>
+                <p class="text-xs muted leading-relaxed">
+                  <strong>Remotion</strong>(<code class="text-[#1f1d1a]">remotion-dev/skills</code>)으로 모션 그래픽 홍보·발표 영상을 MP4로 바로 렌더링하고, <strong>Manim</strong>으로 통계·과학 개념 설명 애니메이션까지 자동 제작.
+                </p>
+                <div class="prompt-box p-2.5 text-[11px] font-mono">
+                  “15초짜리 프로젝트 소개 영상 만들어줘. 타이틀 슬라이드업 + 카드 애니메이션 넣어서 MP4로 뽑아줘.”
+                </div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">
+              <strong class="accent">핵심 흐름:</strong> HTML로 PPT를 뽑듯, 이제는 <strong>오픈소스 + Agent Skill</strong>로 영상 편집·제작까지 말로 끝내는 시대
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "CLOSING",
+        title: "마무리 — 나에게 Fit한 방법이 정답",
+        notes: "마지막으로 제일 중요한 말 하나만 남길게. AI를 쓰는 법은 지금 이 순간에도 계속 업데이트되고 있어. 오늘 내가 보여준 방식이 절대 진리가 아니야. Antigravity든 Claude Code든 Cursor든, 결국 내 생활과 작업 스타일에 가장 잘 맞는(Fit한) 방법을 스스로 찾아가는 게 제일 중요해. 오늘 당장 네 폴더 하나 열어서 가볍게 실험해 보는 것부터 시작해 봐!",
+        html: `
+          <div class="h-full p-10 md:p-14 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-xs">
+              <span class="pill px-3 py-1 rounded-full">TAKEAWAY</span>
+              <span class="font-mono muted">25 / 27</span>
+            </div>
+            <div class="space-y-5 max-w-3xl my-auto">
+              <div class="text-sm font-semibold muted">AI를 쓰는 법은 지금도 계속 업데이트되고 있다.</div>
+              <h1 class="text-3xl md:text-4xl font-bold tracking-tight leading-snug">
+                내가 말한 게 진리가 아니다.<br/>
+                <span class="accent">자신에게 Fit한 방법</span>이 제일 중요하다.
+              </h1>
+              <div class="card p-5 space-y-2.5 leading-relaxed">
+                <div class="text-sm md:text-base">
+                  <strong>코딩을 배우지 말고, “내가 제일 귀찮은 일 하나”부터 자연어로 쪼개보자.</strong>
+                  <span class="muted text-xs md:text-sm"> (마우스가 빠르면 그냥 마우스로!)</span>
+                </div>
+                <div class="pt-2.5 border-t divider text-xs muted">
+                  <strong class="accent">Tool-Agnostic:</strong> 이 원리는 Antigravity뿐 아니라 <strong>Claude Code, Cursor, Codex</strong> 등 모든 <strong>Agentic Coding</strong> 툴에 똑같이 적용된다.
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 text-xs muted pt-4 border-t divider">
+              <span>① 내 폴더 하나 열기</span>
+              <span class="accent">→</span>
+              <span>② 귀찮은 일 말로 시켜보기</span>
+              <span class="accent">→</span>
+              <span>③ 내 손에 Fit하게 계속 다듬기</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "APPENDIX 01",
+        title: "부록 ①: 이 PPT, 내가 실제로 말로 만든 과정",
+        notes: "여기서 끝이 아니고 부록 하나만 더 보여줄게. 사실 지금 네가 본 이 23장짜리 슬라이드 있지? 내가 디자인 하나도 안 보고, 파워포인트 한 번도 안 켜고, 그냥 내 이야기만 말로 '이거 넣어, 저거 바꿔' 해서 만든 거야. 진짜 내가 어떻게 시켰는지 과정을 그대로 보여줄게.",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">APPENDIX 01 · BEHIND THE SCENES</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">부록: 사실 이 PPT, 나는 디자인 안 보고 말로만 만들었다</h2>
+              </div>
+              <span class="text-xs font-mono muted">22 / 23</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 my-auto text-xs">
+              <div class="card p-4 space-y-2">
+                <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full pill flex items-center justify-center text-[11px]">1</span><span class="font-bold text-sm">내 기록 스캔 시키기</span></div>
+                <div class="prompt-box p-2.5 font-mono">“내 Prompt 회고랑 GitHub 들어가서 내가 Antigravity 어떻게 쓰는지 실사용 케이스 정리해.”</div>
+                <p class="muted">→ AI가 최근 2주 대화 로그(W46~W48)와 GitHub 레포 17개를 직접 읽어 7개 사례를 뽑아옴.</p>
+              </div>
+              <div class="card p-4 space-y-2">
+                <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full pill flex items-center justify-center text-[11px]">2</span><span class="font-bold text-sm">내 이야기만 편하게 던지기</span></div>
+                <div class="prompt-box p-2.5 font-mono">“Computational Thinking부터 시작하고 싶어. Quota 아까워서 CLI 썼고... 너가 나한테 역질문해.”</div>
+                <p class="muted">→ 구조 고민 없이 내 경험만 말하고, AI가 던진 4지선다 역질문 4개 클릭해서 원고 확정.</p>
+              </div>
+              <div class="card p-4 space-y-2">
+                <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full pill flex items-center justify-center text-[11px]">3</span><span class="font-bold text-sm">디자인은 샘플 보고 번호만 찍기</span></div>
+                <div class="prompt-box p-2.5 font-mono">“각각 샘플만 만들어봐 보고 판단할게” → “3번 에디토리얼 맘에 듬”</div>
+                <p class="muted">→ 폰트·색상·여백 한 번도 직접 안 만짐. 3개 샘플 클릭해 보고 마음에 드는 번호만 선택.</p>
+              </div>
+              <div class="card p-4 space-y-2" style="border-color:#b45309;">
+                <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full pill flex items-center justify-center text-[11px]">4</span><span class="font-bold text-sm">생각날 때마다 말로 살 붙이기</span></div>
+                <div class="prompt-box p-2.5 font-mono">“Git·GitHub 넣어 / 원격 맥북 팁 넣어 / Voice Mode 넣어 / 용어 영어로 바꿔 / 대학생 할인 넣어”</div>
+                <p class="text-[#1f1d1a]">→ 말 한마디 던질 때마다 27장 슬라이드·발표 대본·PDF 인쇄 레이아웃까지 자동 반영.</p>
+              </div>
+            </div>
+            <div class="text-xs muted pt-3 border-t divider">진짜로 이 대화방에서 채팅 몇 번 주고받은 게 이 자료의 전부</div>
+          </div>
+        `
+      },
+      {
+        tag: "APPENDIX 02",
+        title: "부록 ②: 내가 한 것 vs 안 한 것 (동기부여)",
+        notes: "솔직히 이 정도 퀄리티 슬라이드를 직접 만들려면 며칠 걸리잖아? 근데 봐봐. 내가 직접 친 코드 0줄, 파워포인트 켠 횟수 0번, 폰트나 여백 맞춘 횟수 0번이야. 내가 한 건 그냥 내 얘기 말로 꺼내고, 샘플 보고 고르고, 빠진 거 추가해 달라고 한 것뿐이야. 디자인 감각이나 코딩 실력이 없어서 못 하는 게 아니라는 거, 이 자료 자체가 증거야.",
+        html: `
+          <div class="h-full p-10 md:p-12 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">APPENDIX 02 · MOTIVATION</span>
+                <h2 class="text-2xl font-bold tracking-tight">디자인 감각도, 코딩도 없었다 — 그냥 말로만 시켰다</h2>
+              </div>
+              <span class="text-xs font-mono muted">23 / 23</span>
+            </div>
+            <div class="grid grid-cols-3 gap-4 text-center">
+              <div class="card p-5">
+                <div class="text-3xl font-bold accent font-mono">0줄</div>
+                <div class="text-xs muted mt-1">내가 직접 친 HTML/CSS 코드</div>
+              </div>
+              <div class="card p-5">
+                <div class="text-3xl font-bold accent font-mono">0회</div>
+                <div class="text-xs muted mt-1">PowerPoint 실행 횟수</div>
+              </div>
+              <div class="card p-5">
+                <div class="text-3xl font-bold accent font-mono">0번</div>
+                <div class="text-xs muted mt-1">직접 맞춘 폰트·여백·정렬</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-5 my-auto text-sm">
+              <div class="card p-5 space-y-2">
+                <div class="text-xs font-bold muted uppercase">AI가 전부 대신 해준 것</div>
+                <p class="text-xs muted leading-relaxed">내 과거 기록 분석 · 27장 원고 구조화 · 16:9 에디토리얼 디자인 · 키보드 발표 기능 · 구어체 대본 · PDF 인쇄 레이아웃</p>
+              </div>
+              <div class="card p-5 space-y-2" style="border-color:#b45309;">
+                <div class="text-xs font-bold accent uppercase">내가 실제로 한 것 전부</div>
+                <p class="text-xs text-[#1f1d1a] leading-relaxed"><strong>① 내 경험 말로 꺼내기</strong> · <strong>② 샘플 보고 “3번!” 고르기</strong> · <strong>③ 빠진 내용 말로 추가 지시하기</strong></p>
+              </div>
+            </div>
+            <div class="prompt-box p-3.5 text-sm font-semibold text-center">
+              “코딩 실력이나 디자인 센스가 없어서 못 하는 게 아니다. <span class="accent">내 이야기를 말로 꺼낼 수 있으면 누구나 이만큼 만든다.</span>”
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let idx = 0;
+    let showNotes = false;
+    let showGrid = false;
+
+    function formatSlideHtml(rawHtml, i) {
+      const label = `${String(i + 1).padStart(2, "0")} / ${slides.length}`;
+      return rawHtml.replace(/\d{2} \/ \d{2}/, label);
+    }
+
+    function renderSlide() {
+      const s = slides[idx];
+      document.getElementById("slide-stage").innerHTML = formatSlideHtml(s.html, idx);
+      document.getElementById("notes-text").textContent = s.notes;
+      document.getElementById("counter").textContent = `${String(idx + 1).padStart(2, "0")} / ${slides.length}`;
+      document.getElementById("progress-bar").style.width = `${((idx + 1) / slides.length) * 100}%`;
+    }
+
+    function renderGrid() {
+      const container = document.getElementById("grid-items");
+      container.innerHTML = slides.map((s, i) => `
+        <button onclick="goTo(${i})" class="card p-3.5 text-left hover:border-[#b45309] transition-colors ${i === idx ? 'ring-2 ring-[#b45309]' : ''}">
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
+            <span class="font-bold accent">${s.tag}</span>
+            <span class="font-mono muted">${String(i + 1).padStart(2, "0")}</span>
+          </div>
+          <div class="text-xs font-semibold text-[#1f1d1a] leading-snug">${s.title}</div>
+        </button>
+      `).join("");
+    }
+
+    function renderPrintDeck() {
+      document.getElementById("print-deck").innerHTML = slides
+        .map((s, i) => `<div class="print-slide">${formatSlideHtml(s.html, i)}</div>`)
+        .join("");
+    }
+
+    function nextSlide() { if (idx < slides.length - 1) { idx++; renderSlide(); } }
+    function prevSlide() { if (idx > 0) { idx--; renderSlide(); } }
+    function goTo(i) { idx = i; showGrid = false; syncViews(); renderSlide(); }
+
+    function toggleNotes() {
+      showNotes = !showNotes;
+      document.getElementById("notes-drawer").classList.toggle("hidden", !showNotes);
+      document.getElementById("btn-notes").className = showNotes
+        ? "px-2.5 py-1 rounded-md bg-[#fef3c7] border border-[#b45309] text-[#92400e] font-semibold transition-colors"
+        : "px-2.5 py-1 rounded-md bg-[#fffdf9] border border-[#e4ddd0] hover:border-[#b45309] text-[#1f1d1a] transition-colors";
+    }
+
+    function toggleGrid() {
+      showGrid = !showGrid;
+      renderGrid();
+      syncViews();
+    }
+
+    function syncViews() {
+      document.getElementById("stage-wrap").classList.toggle("hidden", showGrid);
+      document.getElementById("grid-view").classList.toggle("hidden", !showGrid);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); if (!showGrid) nextSlide(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); if (!showGrid) prevSlide(); }
+      else if (e.key === "s" || e.key === "S") { toggleNotes(); }
+      else if (e.key === "g" || e.key === "G") { toggleGrid(); }
+      else if (e.key === "Home") { idx = 0; renderSlide(); }
+      else if (e.key === "End") { idx = slides.length - 1; renderSlide(); }
+    });
+
+    renderSlide();
+    renderPrintDeck();
+  </script>
+</body>
+</html>

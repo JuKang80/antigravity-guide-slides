@@ -1,0 +1,17 @@
+# 비전공자를 위한 Antigravity 실사용 가이드
+
+> **“자연어로만 하는 Computational Thinking — 코딩 몰라도 내 문제를 해결하는 실용적인 AI 활용법”**  
+> 발표자: **JuKang, Ahn** (심리학 / 인지과학융합전공)
+
+## 라이브 슬라이드 보기 (GitHub Pages)
+👉 **https://jukang80.github.io/antigravity-guide-slides/**
+
+## 포함된 파일
+- [`index.html`](./index.html) — 따뜻한 에디토리얼 테마의 27장 16:9 인터랙티브 HTML 프레젠테이션
+- [`SCRIPT.md`](./SCRIPT.md) — 27장 전체 슬라이드별 구어체 발표 대본
+
+## 발표 & PDF 저장 단축키
+- `←` / `→` / `Space` : 슬라이드 이동
+- `S` : 하단 구어체 발표 대본 토글
+- `G` : 27장 전체 목차 보기
+- `Cmd + P` (또는 상단 **PDF 저장** 버튼) : 16:9 가로 슬라이드 27장 PDF 저장 *(인쇄 옵션에서 **배경 그래픽** 체크 권장)*
