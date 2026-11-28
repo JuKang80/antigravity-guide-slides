@@ -81,17 +81,6 @@
       color: #141311;
       border-radius: 6px;
     }
-    body.present-mode .slide-canvas .text-xs {
-      font-size: 0.95rem;
-      line-height: 1.55;
-    }
-    body.present-mode .slide-canvas .text-sm {
-      font-size: 1.08rem;
-      line-height: 1.6;
-    }
-    body.present-mode .slide-canvas h2 {
-      font-size: 1.75rem;
-    }
 
     /* True Fullscreen Presentation Mode (PowerPoint / Keynote style) */
     body.present-mode {
@@ -122,12 +111,15 @@
       position: relative !important;
     }
     body.present-mode .slide-canvas {
+      width: 1080px !important;
+      height: 607.5px !important;
       max-width: none !important;
-      width: min(100vw, calc(100vh * 16 / 9)) !important;
-      height: min(100vh, calc(100vw * 9 / 16)) !important;
+      aspect-ratio: auto !important;
       border-radius: 0 !important;
       border: none !important;
       box-shadow: 0 25px 80px rgba(0, 0, 0, 0.45) !important;
+      transform-origin: center center !important;
+      flex-shrink: 0 !important;
     }
     body.present-mode #notes-drawer {
       position: fixed !important;
@@ -327,7 +319,7 @@
             </div>
           </div>
         `
-      },,
+      },
       {
         tag: "HOOK & ROADMAP",
         title: "처음 켰을 때 쫄리는 이유 3가지 + 오늘 가져갈 것",
@@ -370,7 +362,7 @@
             </div>
           </div>
         `
-      },,
+      },
       {
         tag: "INTRO 01",
         title: "출발점: 코딩 안 시키는 코딩 수업",
@@ -404,7 +396,7 @@
             <div class="text-xs muted pt-3 border-t divider">핵심: 코딩 실력보다 “문제를 쪼개서 설명하는 힘”이 AI 시대의 출발점</div>
           </div>
         `
-      },,
+      },
       {
         tag: "INTRO 02",
         title: "전환점: 남는 Quota 아까워서 시작한 CLI",
@@ -444,7 +436,7 @@
             <div class="text-xs muted pt-3 border-t divider">시작은 가벼웠지만, 실전 업무에 붙여보니 “코드 몰라도 결과물까지 간다”는 확신이 생김</div>
           </div>
         `
-      },,
+      },
       {
         tag: "INTRO 03",
         title: "핵심 철학과 현실주의 원칙",
@@ -484,7 +476,7 @@
             <div class="text-xs muted pt-3 border-t divider">지금부터 볼 7가지 사례도 전부 “내가 진짜 필요해서” 굴리는 것들</div>
           </div>
         `
-      },,
+      },
       {
         tag: "BRIDGE",
         title: "웹 AI vs Antigravity 한눈에 비교",
@@ -543,7 +535,7 @@
             </div>
           </div>
         `
-      },,
+      },
       {
         tag: "CASE 01",
         title: "매일 알아서 나오는 나만의 신문",
@@ -593,7 +585,7 @@
             <div class="text-xs muted pt-3 border-t divider">포인트: 내가 필요할 때 말로 기능(즐겨찾기·토글)을 계속 덧붙여 나만의 서비스로 진화</div>
           </div>
         `
-      },,
+      },
       {
         tag: "CASE 02",
         title: "옛날 보낸 메일 양식까지 읽는 공지 비서",
@@ -641,7 +633,7 @@
             <div class="text-xs muted pt-3 border-t divider">포인트: 웹에서도 할 수 있지만, 손에 익으면 “초안 자동화”가 훨씬 편함</div>
           </div>
         `
-      },,
+      },
       {
         tag: "CASE 03-1",
         title: "전공 학습 파트너 ①: 코드 말고 자연어 설계부터",
@@ -694,7 +686,7 @@
             </div>
           </div>
         `
-      },,
+      },
       {
         tag: "CASE 03-2",
         title: "전공 학습 파트너 ②: 정답 말고 힌트 주석만",
@@ -731,7 +723,7 @@
             <div class="text-xs muted pt-3 border-t divider">비전공자 응용: “내 레포트 초안 직접 고치지 말고, 논리 약한 문단 옆에 피드백 코멘트만 달아줘.”</div>
           </div>
         `
-      },,
+      },
       {
         tag: "CASE 04",
         title: "내 불편함을 직접 해결하는 작은 도구 만들기",
@@ -776,7 +768,7 @@
             <div class="text-xs muted pt-3 border-t divider">포인트: 웹 AI는 코드 조각만 주지만, Antigravity는 폴더 생성·테스트·배포까지 끝냄</div>
           </div>
         `
-      },,
+      },
       {
         tag: "CASE 04-2",
         title: "아이디어 시안(Mockup)만 5분 만에 뽑고, 일부러 멈춘 이유",
@@ -825,7 +817,7 @@
             <div class="text-xs muted pt-3 border-t divider">포인트: 개발에 며칠 쏟기 전에 “레이아웃 Mockup만 5분 만에 뽑아 검증”</div>
           </div>
         `
-      },,
+      },
       {
         tag: "PRINCIPLE · NO REINVENT",
         title: "원칙: 새로운 바퀴를 만들지 마라",
@@ -861,7 +853,7 @@
             </div>
           </div>
         `
-      },,
+      },
       {
         tag: "CASE 05",
         title: "남이 잘 만든 도구 가져와 내 입맛대로 개조",
@@ -903,7 +895,7 @@
             <div class="text-xs muted pt-3 border-t divider">포인트: GitHub·커뮤니티의 좋은 템플릿을 가져와 AI와 함께 내 환경에 딱 맞추기</div>
           </div>
         `
-      },,
+      },
       {
         tag: "VERIFICATION",
         title: "코드를 몰라도 AI 결과물을 믿고 검증하는 법",
@@ -942,7 +934,7 @@
             <div class="text-xs muted pt-2 border-t divider">핵심: 내가 코드를 다 읽을 필요 없음 — “검증하는 질문과 체크리스트”만 쥐고 있으면 됨</div>
           </div>
         `
-      },,
+      },
       {
         tag: "CASE 06",
         title: "나만의 AI 사용설명서 (AGENTS.md)",
@@ -981,7 +973,7 @@
             <div class="text-xs muted pt-3 border-t divider">실제 파일: workspace/AGENTS.md — 메모장처럼 한 줄씩 추가할수록 AI가 나한테 딱 맞춰짐</div>
           </div>
         `
-      },,
+      },
       {
         tag: "CASE 06-2",
         title: "폴더 구조가 중요한 이유: 폴더별 Agent 행동 제한",
@@ -1026,7 +1018,7 @@
             </div>
           </div>
         `
-      },,
+      },
       {
         tag: "CASE 06-3",
         title: "실제 폴더별 Agent 행동 제한 예시 4가지",
@@ -1067,7 +1059,7 @@
             </div>
           </div>
         `
-      },,
+      },
       {
         tag: "CASE 07",
         title: "내 AI 사용 습관을 스스로 복기하는 자동 회고",
@@ -1123,7 +1115,7 @@
             <div class="text-xs muted pt-3 border-t divider">비전공자 응용: 매주 금요일 “이번 주 내가 작업한 내용 요약해서 주간 회고 써줘”</div>
           </div>
         `
-      },,
+      },
       {
         tag: "MY FAVORITES",
         title: "내가 실제로 제일 잘 쓰는 핵심 기능 4가지",
@@ -1170,7 +1162,7 @@
             <div class="text-xs muted pt-2 border-t divider">팁: 특히 “서브에이전트로 돌려놔” 한 마디만 익혀도 작업 체감 속도가 확 빨라짐</div>
           </div>
         `
-      },,
+      },
       {
         tag: "VOICE MODE",
         title: "타자 치기 귀찮을 땐 Voice Interactive Mode",
@@ -1210,7 +1202,7 @@
             <div class="text-xs muted pt-3 border-t divider">팁: 원격 머신 + 음성 모드를 같이 쓰면 누워서도 작업 기획부터 실행까지 가능</div>
           </div>
         `
-      },,
+      },
       {
         tag: "PLUGINS & MCP",
         title: "외부 앱도 연결 가능하다 (MCP · Plugin)",
@@ -1250,7 +1242,7 @@
             <div class="text-xs muted pt-2 border-t divider">기억할 점: 다 연결할 필요 없음 — “이런 것도 가능하다”만 알아두고 진짜 자주 쓰는 앱 1~2개만 연결</div>
           </div>
         `
-      },,
+      },
       {
         tag: "PROMPT TIPS",
         title: "말 안 꼬이는 Prompt 실전 공식 4가지",
@@ -1289,7 +1281,7 @@
             <div class="text-xs muted pt-2 border-t divider">실제 내 2주 치 Prompt 회고 로그에서 가장 효과가 컸던 4가지 습관</div>
           </div>
         `
-      },,
+      },
       {
         tag: "REVERSE PROMPT",
         title: "치트키: 타자 치기 귀찮을 땐 “역질문 프롬프트 & /grill-me”",
@@ -1378,7 +1370,7 @@
             <div class="text-xs muted pt-2 border-t divider">기억할 것: 에러가 나도 당황하지 말고 에러 화면을 그대로 복사해서 “쉬운 말로 원인 알려줘”</div>
           </div>
         `
-      },,
+      },
       {
         tag: "SETUP",
         title: "초기 세팅 최소 4단계",
@@ -1428,7 +1420,7 @@
             </div>
           </div>
         `
-      },,
+      },
       {
         tag: "STARTER TEMPLATE",
         title: "복붙해서 바로 쓰는 입문자용 AGENTS.md 템플릿",
@@ -1457,7 +1449,7 @@
             <div class="text-xs muted pt-2 border-t divider">팁: 위 내용을 그대로 붙여넣고 “이걸로 내 폴더에 AGENTS.md 만들어줘”라고 시키면 끝!</div>
           </div>
         `
-      },,
+      },
       {
         tag: "GIT & GITHUB",
         title: "Git & GitHub 10초 정리",
@@ -1492,7 +1484,7 @@
             </div>
           </div>
         `
-      },,
+      },
       {
         tag: "REMOTE TIP",
         title: "안 쓰는 노트북을 원격 VM처럼 쓰기",
@@ -1536,7 +1528,7 @@
             <div class="text-xs muted pt-3 border-t divider">없으면 내 노트북 안에 전용 폴더 1개 + Git 백업만으로도 충분히 안전함</div>
           </div>
         `
-      },,
+      },
       {
         tag: "SAFETY FIRST",
         title: "보안 & 개인정보 안전 수칙 4가지",
@@ -1575,7 +1567,7 @@
             <div class="text-xs muted pt-2 border-t divider">이 4가지만 지키면 비전공자도 보안·파일 손실 걱정 없이 안전하게 활용 가능</div>
           </div>
         `
-      },,
+      },
       {
         tag: "BEYOND · VIDEO",
         title: "확장: 이제는 동영상 편집·제작까지 오픈소스 + AI로",
@@ -1622,7 +1614,7 @@
             </div>
           </div>
         `
-      },,
+      },
       {
         tag: "STAY UPDATED",
         title: "신기한 새 기술·도구, 어디서 구경하나? (GeekNews · GitHub)",
@@ -1664,7 +1656,7 @@
             </div>
           </div>
         `
-      },,
+      },
       {
         tag: "START NOW",
         title: "오늘 당장 따라 해보는 비전공자 3단계",
@@ -1710,7 +1702,7 @@
             <div class="text-xs muted pt-2 border-t divider">팁: 위 Prompt를 그대로 복사해서 붙여넣기만 해도 웹 AI와의 차이를 바로 체감할 수 있음</div>
           </div>
         `
-      },,
+      },
       {
         tag: "FEED TO AI",
         title: "보너스: 이 자료를 네 AI한테 먹여서 맞춤 활용법 뽑기",
@@ -1743,7 +1735,7 @@
             <div class="text-xs muted pt-2 border-t divider">포인트: 남의 사례를 그대로 따라 하지 말고, AI한테 “내 상황에 맞게 번역해 줘”라고 시키기</div>
           </div>
         `
-      },,
+      },
       {
         tag: "CLOSING",
         title: "마무리 — 나에게 Fit한 방법이 정답",
@@ -1779,7 +1771,7 @@
             </div>
           </div>
         `
-      },,
+      },
       {
         tag: "APPENDIX 01",
         title: "부록 ①: 이 PPT, 내가 실제로 말로 만든 과정",
@@ -1818,7 +1810,7 @@
             <div class="text-xs muted pt-3 border-t divider">진짜로 이 대화방에서 채팅 몇 번 주고받은 게 이 자료의 전부</div>
           </div>
         `
-      },,
+      },
       {
         tag: "APPENDIX 02",
         title: "부록 ②: 내가 한 것 vs 안 한 것 (동기부여)",
@@ -1861,7 +1853,7 @@
             </div>
           </div>
         `
-      },,
+      },
       {
         tag: "APPENDIX 03",
         title: "부록 ③: 순정 슬래시(/) 명령어 백과 ① — 기획·대화·학습",
@@ -1904,7 +1896,7 @@
             <div class="text-xs muted pt-2 border-t divider">팁: 채팅창에 <code class="text-[#1f1d1a] font-bold">/</code>만 입력하면 메뉴가 자동으로 뜨니 외우지 않아도 됨</div>
           </div>
         `
-      },,
+      },
       {
         tag: "APPENDIX 04",
         title: "부록 ④: 순정 슬래시(/) 명령어 백과 ② — 실행·자동화·확장",
@@ -2011,16 +2003,30 @@
       document.getElementById("grid-view").classList.toggle("hidden", !showGrid);
     }
 
+    function updateFullscreenScale() {
+      const stage = document.getElementById("slide-stage");
+      if (!stage) return;
+      if (document.body.classList.contains("present-mode")) {
+        const scale = Math.min(window.innerWidth / 1080, window.innerHeight / 607.5);
+        stage.style.transform = `scale(${scale})`;
+      } else {
+        stage.style.transform = "";
+      }
+    }
+
     function enterFullscreen() {
       if (showGrid) { showGrid = false; syncViews(); }
       document.body.classList.add("present-mode");
+      updateFullscreenScale();
       if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
       }
+      setTimeout(updateFullscreenScale, 150);
     }
 
     function exitFullscreen() {
       document.body.classList.remove("present-mode");
+      updateFullscreenScale();
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       }
@@ -2031,10 +2037,12 @@
       else enterFullscreen();
     }
 
+    window.addEventListener("resize", updateFullscreenScale);
     document.addEventListener("fullscreenchange", () => {
       if (!document.fullscreenElement) {
         document.body.classList.remove("present-mode");
       }
+      updateFullscreenScale();
     });
 
     document.addEventListener("keydown", (e) => {
