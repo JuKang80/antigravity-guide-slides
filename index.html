@@ -48,6 +48,69 @@
     .muted { color: #6b655c; }
     .divider { border-color: #e4ddd0; }
 
+    /* True Fullscreen Presentation Mode (PowerPoint / Keynote style) */
+    body.present-mode {
+      background-color: #1a1816 !important;
+      overflow: hidden !important;
+    }
+    body.present-mode #interactive-app {
+      padding: 0 !important;
+      gap: 0 !important;
+      height: 100vh !important;
+      width: 100vw !important;
+      justify-content: center !important;
+      align-items: center !important;
+    }
+    body.present-mode #top-bar,
+    body.present-mode #bottom-nav,
+    body.present-mode #grid-view {
+      display: none !important;
+    }
+    body.present-mode #stage-wrap {
+      width: 100vw !important;
+      height: 100vh !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      position: relative !important;
+    }
+    body.present-mode .slide-canvas {
+      max-width: none !important;
+      width: min(100vw, calc(100vh * 16 / 9)) !important;
+      height: min(100vh, calc(100vw * 9 / 16)) !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.45) !important;
+    }
+    body.present-mode #notes-drawer {
+      position: fixed !important;
+      bottom: 56px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: min(900px, 92vw) !important;
+      z-index: 40 !important;
+      background: rgba(255, 253, 249, 0.96) !important;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28) !important;
+    }
+    #present-hud {
+      display: none;
+    }
+    body.present-mode #present-hud {
+      display: flex;
+      position: fixed;
+      bottom: 14px;
+      right: 18px;
+      z-index: 50;
+      opacity: 0.25;
+      transition: opacity 0.2s ease;
+    }
+    body.present-mode #present-hud:hover {
+      opacity: 1;
+    }
+
     /* Mobile Responsive Layout (<= 768px) */
     @media screen and (max-width: 768px) {
       .slide-canvas {
@@ -126,12 +189,13 @@
   <!-- Interactive Presentation App -->
   <div id="interactive-app" class="min-h-screen flex flex-col items-center justify-between p-4 md:p-6 gap-4">
     <!-- Top Bar -->
-    <div class="w-full max-w-[1080px] flex flex-wrap items-center justify-between gap-2 text-xs text-[#6b655c]">
+    <div id="top-bar" class="w-full max-w-[1080px] flex flex-wrap items-center justify-between gap-2 text-xs text-[#6b655c]">
       <div class="flex items-center gap-2">
         <span class="px-2 py-0.5 rounded font-semibold bg-[#fef3c7] text-[#92400e] shrink-0">WARM EDITORIAL</span>
         <span class="font-medium text-[#1f1d1a]">비전공자를 위한 Antigravity 실사용 가이드</span>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="toggleFullscreen()" class="px-2.5 py-1 rounded-md bg-[#1f1d1a] text-[#f7f4ed] font-semibold hover:opacity-90 transition-opacity">전체화면 발표 (F)</button>
         <button onclick="toggleGrid()" class="px-2.5 py-1 rounded-md bg-[#fffdf9] border border-[#e4ddd0] hover:border-[#b45309] text-[#1f1d1a] transition-colors">전체 보기 (G)</button>
         <button onclick="toggleNotes()" id="btn-notes" class="px-2.5 py-1 rounded-md bg-[#fffdf9] border border-[#e4ddd0] hover:border-[#b45309] text-[#1f1d1a] transition-colors">발표 대본 (S)</button>
         <a href="./script.html" target="_blank" class="px-2.5 py-1 rounded-md bg-[#fffdf9] border border-[#e4ddd0] hover:border-[#b45309] text-[#1f1d1a] transition-colors">전체 원고 ↗</a>
@@ -159,7 +223,7 @@
     </div>
 
     <!-- Bottom Navigation -->
-    <div class="w-full max-w-[1080px] flex items-center justify-between gap-4">
+    <div id="bottom-nav" class="w-full max-w-[1080px] flex items-center justify-between gap-4">
       <div class="flex items-center gap-2">
         <button onclick="prevSlide()" class="px-3.5 py-1.5 rounded-lg bg-[#fffdf9] border border-[#e4ddd0] hover:border-[#b45309] text-xs font-semibold text-[#1f1d1a] transition-colors">← 이전</button>
         <button onclick="nextSlide()" class="px-3.5 py-1.5 rounded-lg bg-[#1f1d1a] text-[#f7f4ed] hover:opacity-90 text-xs font-semibold transition-opacity">다음 →</button>
@@ -169,6 +233,16 @@
       </div>
       <div class="text-xs font-mono text-[#6b655c] tabular-nums" id="counter">01 / 39</div>
     </div>
+  </div>
+
+  <!-- Floating HUD for Fullscreen Presentation Mode -->
+  <div id="present-hud" class="items-center gap-1.5 bg-[#1f1d1a]/90 text-[#f7f4ed] px-3 py-1.5 rounded-full text-xs shadow-lg backdrop-blur">
+    <button onclick="prevSlide()" class="px-2 py-0.5 rounded hover:bg-white/15">←</button>
+    <span id="hud-counter" class="font-mono px-1.5 tabular-nums">01 / 39</span>
+    <button onclick="nextSlide()" class="px-2 py-0.5 rounded hover:bg-white/15">→</button>
+    <span class="opacity-30">|</span>
+    <button onclick="toggleNotes()" class="px-2 py-0.5 rounded hover:bg-white/15">대본(S)</button>
+    <button onclick="exitFullscreen()" class="px-2 py-0.5 rounded bg-[#b45309] text-white font-semibold hover:opacity-90">종료(ESC)</button>
   </div>
 
   <!-- Hidden Print Deck (all 17 slides rendered for clean PDF export) -->
@@ -1845,6 +1919,8 @@
       document.getElementById("slide-stage").innerHTML = formatSlideHtml(s.html, idx);
       document.getElementById("notes-text").textContent = s.notes;
       document.getElementById("counter").textContent = `${String(idx + 1).padStart(2, "0")} / ${slides.length}`;
+      const hudCounter = document.getElementById("hud-counter");
+      if (hudCounter) hudCounter.textContent = `${String(idx + 1).padStart(2, "0")} / ${slides.length}`;
       document.getElementById("progress-bar").style.width = `${((idx + 1) / slides.length) * 100}%`;
     }
 
@@ -1890,11 +1966,39 @@
       document.getElementById("grid-view").classList.toggle("hidden", !showGrid);
     }
 
+    function enterFullscreen() {
+      if (showGrid) { showGrid = false; syncViews(); }
+      document.body.classList.add("present-mode");
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    }
+
+    function exitFullscreen() {
+      document.body.classList.remove("present-mode");
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleFullscreen() {
+      if (document.body.classList.contains("present-mode")) exitFullscreen();
+      else enterFullscreen();
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) {
+        document.body.classList.remove("present-mode");
+      }
+    });
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); if (!showGrid) nextSlide(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); if (!showGrid) prevSlide(); }
+      else if (e.key === "f" || e.key === "F") { toggleFullscreen(); }
+      else if (e.key === "Escape") { if (document.body.classList.contains("present-mode")) exitFullscreen(); }
       else if (e.key === "s" || e.key === "S") { toggleNotes(); }
-      else if (e.key === "g" || e.key === "G") { toggleGrid(); }
+      else if (e.key === "g" || e.key === "G") { if (!document.body.classList.contains("present-mode")) toggleGrid(); }
       else if (e.key === "Home") { idx = 0; renderSlide(); }
       else if (e.key === "End") { idx = slides.length - 1; renderSlide(); }
     });
