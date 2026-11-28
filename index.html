@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>비전공자를 위한 Antigravity 실사용 가이드 (32장)</title>
+  <title>비전공자를 위한 Antigravity 실사용 가이드 (33장)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; }
@@ -167,7 +167,7 @@
       <div class="flex-1 h-1.5 bg-[#dfd8ca] rounded-full overflow-hidden">
         <div id="progress-bar" class="h-full bg-[#b45309] transition-all duration-300" style="width: 6%;"></div>
       </div>
-      <div class="text-xs font-mono text-[#6b655c] tabular-nums" id="counter">01 / 32</div>
+      <div class="text-xs font-mono text-[#6b655c] tabular-nums" id="counter">01 / 33</div>
     </div>
   </div>
 
@@ -982,6 +982,53 @@
         `
       },
       {
+        tag: "MY FAVORITES",
+        title: "내가 실제로 제일 잘 쓰는 핵심 기능 4가지",
+        notes: "앞에 기능들이 되게 많았는데, 그중에서도 내가 진짜 자주 써먹는 최애 기능 4가지만 따로 뽑아줄게. 첫째는 Subagent야. '서브에이전트 보내서 확인하고 와' 하면 얘가 뒤에서 따로 일하는 동안에도 나는 메인 채팅창에서 다른 얘기를 계속 칠 수 있어. 기다릴 필요가 없지. 둘째는 모델 분배야. 난 주로 Gemini 4 Neon을 쓰는데, 단순 작업인지 복잡한 설계인지에 따라 모델을 적당히 나눠 써. 셋째는 자동화 스케줄, 넷째는 긴 대화 압축하는 /compact랑 Voice Mode 조합이야.",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">MY FAVORITES · 최애 기능</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">내가 실제로 제일 잘 쓰는 Antigravity 핵심 기능 4가지</h2>
+              </div>
+              <span class="text-xs font-mono muted">19 / 33</span>
+            </div>
+            <div class="grid grid-cols-2 gap-4 my-auto text-xs">
+              <div class="card p-5 space-y-2" style="border-top: 4px solid #b45309;">
+                <div class="font-bold accent font-mono">01 · Subagent (분신 보내기)</div>
+                <div class="text-sm font-bold">작업 중에도 메인 채팅 계속 가능!</div>
+                <p class="muted leading-relaxed">
+                  “서브에이전트 보내서 조사·확인하고 와”라고 시키면 <strong class="text-[#1f1d1a]">백그라운드에서 따로 일하는 동안에도 다른 채팅을 계속 칠 수 있음.</strong> 기다리는 병목이 사라지고 대화도 깔끔하게 유지.
+                </p>
+              </div>
+              <div class="card p-5 space-y-2" style="border-top: 4px solid #b45309;">
+                <div class="font-bold accent font-mono">02 · 작업별 모델 나눠 쓰기</div>
+                <div class="text-sm font-bold">주력은 Gemini 4 Neon + 상황별 분배</div>
+                <p class="muted leading-relaxed">
+                  평소엔 <strong class="text-[#1f1d1a]">Gemini 4 Neon</strong>을 중심으로 쓰되, 단순 요약·빠른 탐색인지 복잡한 설계·코딩인지에 따라 모델을 적절히 나눠 써서 속도·Quota·품질을 균형 있게 유지.
+                </p>
+              </div>
+              <div class="card p-5 space-y-2" style="border-top: 4px solid #6b655c;">
+                <div class="font-bold muted font-mono">03 · Automation (/automation)</div>
+                <div class="text-sm font-bold">자고 있는 동안 알아서 돌아가는 루틴</div>
+                <p class="muted leading-relaxed">
+                  매일 오전·오후 <code class="text-[#1f1d1a]">daily-tech-report</code> 발행, 새벽 3시 <code class="text-[#1f1d1a]">prompt-retro</code> 회고처럼 반복 업무를 무인 스케줄로 완전히 자동화.
+                </p>
+              </div>
+              <div class="card p-5 space-y-2" style="border-top: 4px solid #6b655c;">
+                <div class="font-bold muted font-mono">04 · /compact + Voice Mode</div>
+                <div class="text-sm font-bold">장기 작업 압축 & 말로 지시</div>
+                <p class="muted leading-relaxed">
+                  긴 프로젝트는 <code class="text-[#1f1d1a]">/compact</code>로 핵심만 압축해 이어가고, 타자 치기 귀찮을 땐 <strong>Voice Mode</strong>로 말로 떠들며 기획·지시.
+                </p>
+              </div>
+            </div>
+            <div class="text-xs muted pt-2 border-t divider">팁: 특히 “서브에이전트로 돌려놔” 한 마디만 익혀도 작업 체감 속도가 확 빨라짐</div>
+          </div>
+        `
+      },
+      {
         tag: "SETUP",
         title: "초기 세팅 최소 4단계",
         notes: "유튜브에 초기 세팅 영상 검색하면 개발자 기준으로 30분씩 떠들어서 보다가 바로 끄게 되거든. 처음엔 딱 이 4가지만 해. 전용 폴더 하나 열고, AGENTS.md에 안전장치 3줄 적어두고, 평소 쓰는 앱 하나만 연결. 그러다 막히면 Antigravity 채팅창에 직접 물어봐. 그리고 나중에 더 깊게 공부하고 싶을 때 유튜브를 보려면, 깔끔하고 전문적이면서도 쉽게 설명해 주는 '개발동생'이나 '코드팩토리(Code Factory)' 두 채널을 추천해.",
@@ -1496,7 +1543,7 @@
               <div class="card p-4 space-y-2" style="border-color:#b45309;">
                 <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full pill flex items-center justify-center text-[11px]">4</span><span class="font-bold text-sm">생각날 때마다 말로 살 붙이기</span></div>
                 <div class="prompt-box p-2.5 font-mono">“Git·GitHub 넣어 / 원격 맥북 팁 넣어 / Voice Mode 넣어 / 용어 영어로 바꿔 / 대학생 할인 넣어”</div>
-                <p class="text-[#1f1d1a]">→ 말 한마디 던질 때마다 32장 슬라이드·발표 대본·PDF 인쇄 레이아웃까지 자동 반영.</p>
+                <p class="text-[#1f1d1a]">→ 말 한마디 던질 때마다 33장 슬라이드·발표 대본·PDF 인쇄 레이아웃까지 자동 반영.</p>
               </div>
             </div>
             <div class="text-xs muted pt-3 border-t divider">진짜로 이 대화방에서 채팅 몇 번 주고받은 게 이 자료의 전부</div>
@@ -1533,7 +1580,7 @@
             <div class="grid grid-cols-2 gap-5 my-auto text-sm">
               <div class="card p-5 space-y-2">
                 <div class="text-xs font-bold muted uppercase">AI가 전부 대신 해준 것</div>
-                <p class="text-xs muted leading-relaxed">내 과거 기록 분석 · 32장 원고 구조화 · 16:9 에디토리얼 디자인 · 키보드 발표 기능 · 구어체 대본 · PDF 인쇄 레이아웃</p>
+                <p class="text-xs muted leading-relaxed">내 과거 기록 분석 · 33장 원고 구조화 · 16:9 에디토리얼 디자인 · 키보드 발표 기능 · 구어체 대본 · PDF 인쇄 레이아웃</p>
               </div>
               <div class="card p-5 space-y-2" style="border-color:#b45309;">
                 <div class="text-xs font-bold accent uppercase">내가 실제로 한 것 전부</div>
