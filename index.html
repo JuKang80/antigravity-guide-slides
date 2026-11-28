@@ -48,6 +48,44 @@
     .muted { color: #6b655c; }
     .divider { border-color: #e4ddd0; }
 
+    /* Mobile Responsive Layout (<= 768px) */
+    @media screen and (max-width: 768px) {
+      .slide-canvas {
+        aspect-ratio: auto !important;
+        min-height: 460px;
+        height: auto !important;
+        overflow: visible !important;
+        border-radius: 12px;
+      }
+      .slide-canvas > div {
+        padding: 20px 18px !important;
+        gap: 14px !important;
+      }
+      .slide-canvas h1 {
+        font-size: 1.65rem !important;
+        line-height: 1.3 !important;
+      }
+      .slide-canvas h2 {
+        font-size: 1.15rem !important;
+        line-height: 1.35 !important;
+      }
+      .slide-canvas .grid {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+      }
+      .slide-canvas [class*="col-span-"] {
+        grid-column: span 1 / span 1 !important;
+      }
+      .slide-canvas table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .slide-canvas pre {
+        font-size: 11px !important;
+      }
+    }
+
     /* Print / PDF Export: 1 slide per landscape page (overflow-safe) */
     #print-deck { display: none; }
     @media print {
@@ -88,12 +126,12 @@
   <!-- Interactive Presentation App -->
   <div id="interactive-app" class="min-h-screen flex flex-col items-center justify-between p-4 md:p-6 gap-4">
     <!-- Top Bar -->
-    <div class="w-full max-w-[1080px] flex items-center justify-between text-xs text-[#6b655c]">
+    <div class="w-full max-w-[1080px] flex flex-wrap items-center justify-between gap-2 text-xs text-[#6b655c]">
       <div class="flex items-center gap-2">
-        <span class="px-2 py-0.5 rounded font-semibold bg-[#fef3c7] text-[#92400e]">WARM EDITORIAL</span>
+        <span class="px-2 py-0.5 rounded font-semibold bg-[#fef3c7] text-[#92400e] shrink-0">WARM EDITORIAL</span>
         <span class="font-medium text-[#1f1d1a]">비전공자를 위한 Antigravity 실사용 가이드</span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
         <button onclick="toggleGrid()" class="px-2.5 py-1 rounded-md bg-[#fffdf9] border border-[#e4ddd0] hover:border-[#b45309] text-[#1f1d1a] transition-colors">전체 보기 (G)</button>
         <button onclick="toggleNotes()" id="btn-notes" class="px-2.5 py-1 rounded-md bg-[#fffdf9] border border-[#e4ddd0] hover:border-[#b45309] text-[#1f1d1a] transition-colors">발표 대본 (S)</button>
         <a href="./script.html" target="_blank" class="px-2.5 py-1 rounded-md bg-[#fffdf9] border border-[#e4ddd0] hover:border-[#b45309] text-[#1f1d1a] transition-colors">전체 원고 ↗</a>
@@ -1535,6 +1573,17 @@
       else if (e.key === "Home") { idx = 0; renderSlide(); }
       else if (e.key === "End") { idx = slides.length - 1; renderSlide(); }
     });
+
+    // Touch swipe support for mobile
+    let touchStartX = 0;
+    const stageEl = document.getElementById("slide-stage");
+    stageEl.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    stageEl.addEventListener("touchend", (e) => {
+      if (showGrid) return;
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (dx < -50) nextSlide();
+      else if (dx > 50) prevSlide();
+    }, { passive: true });
 
     renderSlide();
     renderPrintDeck();
