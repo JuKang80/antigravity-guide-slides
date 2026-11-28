@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>비전공자를 위한 Antigravity 실사용 가이드 (35장)</title>
+  <title>비전공자를 위한 Antigravity 실사용 가이드 (39장)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; }
@@ -167,7 +167,7 @@
       <div class="flex-1 h-1.5 bg-[#dfd8ca] rounded-full overflow-hidden">
         <div id="progress-bar" class="h-full bg-[#b45309] transition-all duration-300" style="width: 6%;"></div>
       </div>
-      <div class="text-xs font-mono text-[#6b655c] tabular-nums" id="counter">01 / 35</div>
+      <div class="text-xs font-mono text-[#6b655c] tabular-nums" id="counter">01 / 39</div>
     </div>
   </div>
 
@@ -708,6 +708,42 @@
         `
       },
       {
+        tag: "PRINCIPLE · NO REINVENT",
+        title: "원칙: 새로운 바퀴를 만들지 마라",
+        notes: "여기서 꼭 짚고 넘어가고 싶은 원칙이 하나 있어. AI로 뭐든 만들 수 있다고 해서 전부 새로 만들면 시간 낭비야. 이미 NotebookLM처럼 훌륭한 학습 도구가 있고, Orca나 GitHub 오픈소스에 잘 만든 프로그램이 넘쳐나거든. 뭔가 필요할 땐 ① 이미 좋은 서비스가 있는지 보고, ② GitHub에서 오픈소스를 먼저 찾고, ③ 그래도 딱 하나 아쉬운 기능이나 내 전용 루틴만 직접 만드는 게 진짜 고수 방식이야.",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">PRINCIPLE · 실용주의</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">원칙: 새로운 바퀴를 다시 발명하지 마라</h2>
+              </div>
+              <span class="text-xs font-mono muted">13 / 39</span>
+            </div>
+            <div class="grid grid-cols-3 gap-4 my-auto text-xs">
+              <div class="card p-5 space-y-2.5">
+                <div class="w-8 h-8 rounded-full pill flex items-center justify-center text-xs">1</div>
+                <div class="text-base font-bold">이미 좋은 앱이 있다면 쓰기</div>
+                <p class="muted leading-relaxed">시험 요약·퀴즈는 이미 <strong>NotebookLM</strong>이 압도적. 대시보드는 <strong>Orca</strong> 같은 기존 툴이 잘 돼 있으면 굳이 새로 안 만듦.</p>
+              </div>
+              <div class="card p-5 space-y-2.5">
+                <div class="w-8 h-8 rounded-full pill flex items-center justify-center text-xs">2</div>
+                <div class="text-base font-bold">GitHub 오픈소스 먼저 검색</div>
+                <p class="muted leading-relaxed">AI에게 “GitHub에서 이미 만들어진 오픈소스 있는지 찾아와” 시킨 뒤, 있으면 가져와서 내 입맛대로만 살짝 개조.</p>
+              </div>
+              <div class="card p-5 space-y-2.5" style="border-color:#b45309;">
+                <div class="w-8 h-8 rounded-full pill flex items-center justify-center text-xs">3</div>
+                <div class="text-base font-bold">없는 딱 하나만 직접 제작</div>
+                <p class="text-[#1f1d1a] leading-relaxed">Zotero 표지 그리드처럼 <strong>기존 도구에 딱 하나 아쉬운 기능</strong>이나 내 전용 자동화 루틴만 직접 만든다.</p>
+              </div>
+            </div>
+            <div class="prompt-box p-3 text-xs font-semibold text-center">
+              “AI로 다 만들 수 있지만, <span class="accent">안 만들어도 되는 걸 안 만드는 판단력</span>이 진짜 시간을 아낀다.”
+            </div>
+          </div>
+        `
+      },
+      {
         tag: "CASE 05",
         title: "남이 잘 만든 도구 가져와 내 입맛대로 개조",
         notes: "근데 모든 걸 처음부터 만들 필요는 없어. 이 심리학 실험 Skill(ptb-exp-skills)도 내가 맨땅에서 만든 게 아니라, 이미 잘 만들어진 걸 가져와서 내 컴퓨터 환경이랑 내 실험 스타일에 맞게 고쳐 쓴 거야. AI한테 '이거 진짜 필요한 옵션 맞아? 공식 문서 찾아서 근거 가져와' 하고 검증시키면서 내 걸로 만드는 거지.",
@@ -746,6 +782,45 @@
               </div>
             </div>
             <div class="text-xs muted pt-3 border-t divider">포인트: GitHub·커뮤니티의 좋은 템플릿을 가져와 AI와 함께 내 환경에 딱 맞추기</div>
+          </div>
+        `
+      },
+      {
+        tag: "VERIFICATION",
+        title: "코드를 몰라도 AI 결과물을 믿고 검증하는 법",
+        notes: "비전공자가 제일 걱정하는 게 이거야. 'AI가 엉터리로 만들면 내가 코드를 모르는데 어떻게 알아?' 해결법은 간단해. 내가 직접 코드를 읽는 대신, AI한테 스스로 검증하게 시키는 거야. 공식 문서나 데모 근거를 가져오게 하고, 실제로 실행 테스트(verify)를 돌리게 하고, 다른 관점으로 자체 코드 리뷰(open-code-review)까지 시켜. 그리고 내가 이해할 때까지 쉬운 말로 설명 못 하면 통과시키지 않는 거지.",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">TRUST · 셀프 검증</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">코드를 몰라도 AI 결과물을 믿고 검증하는 4가지 방법</h2>
+              </div>
+              <span class="text-xs font-mono muted">15 / 39</span>
+            </div>
+            <div class="grid grid-cols-2 gap-4 my-auto text-xs">
+              <div class="card p-5 space-y-2" style="border-left: 4px solid #b45309;">
+                <div class="font-bold accent">01 · 공식 문서 · 데모 근거 요구</div>
+                <div class="text-sm font-bold">“그냥 맞대요”는 믿지 않기</div>
+                <p class="muted leading-relaxed">“공식 문서나 실제 예시 코드 링크 가져와. 근거 없으면 안 믿어”라고 되물으면 AI 환각(거짓말)이 확 줄어듦.</p>
+              </div>
+              <div class="card p-5 space-y-2" style="border-left: 4px solid #b45309;">
+                <div class="font-bold accent">02 · 실제 실행 검증 (<code class="text-[#1f1d1a]">verify</code>)</div>
+                <div class="text-sm font-bold">말로만 “완료” 금지, 실행 증거 확인</div>
+                <p class="muted leading-relaxed">테스트·빌드·브라우저 화면 띄우기까지 AI가 직접 실행해 에러 0건을 확인한 뒤 보고하도록 규칙화.</p>
+              </div>
+              <div class="card p-5 space-y-2" style="border-left: 4px solid #6b655c;">
+                <div class="font-bold text-[#1f1d1a]">03 · 자체 코드 리뷰 (<code class="text-[#1f1d1a]">open-code-review</code>)</div>
+                <div class="text-sm font-bold">AI가 짠 코드를 AI가 다시 검수</div>
+                <p class="muted leading-relaxed">작업이 끝나면 리뷰 전용 도구나 서브에이전트로 버그·보안 허점이 없는지 한 번 더 교차 검증.</p>
+              </div>
+              <div class="card p-5 space-y-2" style="border-left: 4px solid #6b655c;">
+                <div class="font-bold text-[#1f1d1a]">04 · 내 눈높이 설명 테스트</div>
+                <div class="text-sm font-bold">이해 안 되면 통과 X</div>
+                <p class="muted leading-relaxed">“방금 뭘 바꿨고 왜 이렇게 했는지 쉬운 한국어 3줄로 설명해” → 설명이 꼬이면 로직도 꼬인 것!</p>
+              </div>
+            </div>
+            <div class="text-xs muted pt-2 border-t divider">핵심: 내가 코드를 다 읽을 필요 없음 — “검증하는 질문과 체크리스트”만 쥐고 있으면 됨</div>
           </div>
         `
       },
@@ -1029,6 +1104,46 @@
         `
       },
       {
+        tag: "PLUGINS & MCP",
+        title: "외부 앱도 연결 가능하다 (MCP · Plugin)",
+        notes: "그리고 참고로, Antigravity는 내 컴퓨터 폴더만 보는 게 아니라 MCP나 Plugin을 통해서 평소 쓰는 외부 앱들도 연결할 수 있어. Gmail, Google Drive, Docs, Slides, Canva, Notion 같은 거 말이야. 굳이 다 연결할 필요는 없지만, '아 이런 것도 복붙 없이 바로 연결해서 쓸 수 있구나' 정도만 알고 있으면 나중에 필요할 때 꺼내 쓰기 좋아.",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">EXTEND · 외부 앱 연동</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">평소 쓰는 앱들도 연결 가능하다 (Plugin · MCP)</h2>
+              </div>
+              <span class="text-xs font-mono muted">22 / 39</span>
+            </div>
+            <div class="card p-6 my-auto space-y-5">
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold accent uppercase">한 줄 개념</div>
+                <div class="text-lg font-bold">AI에 USB 꽂듯이, 평소 쓰는 외부 앱을 바로 연결</div>
+                <p class="text-xs md:text-sm muted leading-relaxed">
+                  채팅창에서 결과를 복사해 다른 앱에 붙여넣는 대신, <code class="text-[#1f1d1a]">/plugin</code>(Marketplace)이나 <strong>MCP</strong>로 연결하면 AI가 해당 앱을 직접 읽고 쓸 수 있다.
+                </p>
+              </div>
+              <div class="grid grid-cols-3 gap-3 text-xs">
+                <div class="p-3.5 rounded-lg bg-[#f7f4ed] border border-[#e4ddd0]">
+                  <div class="font-bold text-sm mb-1">Google Workspace</div>
+                  <div class="muted">Gmail · Google Drive · Docs · Sheets · Slides</div>
+                </div>
+                <div class="p-3.5 rounded-lg bg-[#f7f4ed] border border-[#e4ddd0]">
+                  <div class="font-bold text-sm mb-1">디자인 · 문서</div>
+                  <div class="muted">Canva · Figma · Notion · Obsidian</div>
+                </div>
+                <div class="p-3.5 rounded-lg bg-[#f7f4ed] border border-[#e4ddd0]">
+                  <div class="font-bold text-sm mb-1">개발 · 자동화</div>
+                  <div class="muted">GitHub · Browser · Slack · n8n 등</div>
+                </div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-2 border-t divider">기억할 점: 다 연결할 필요 없음 — “이런 것도 가능하다”만 알아두고 진짜 자주 쓰는 앱 1~2개만 연결</div>
+          </div>
+        `
+      },
+      {
         tag: "SETUP",
         title: "초기 세팅 최소 4단계",
         notes: "유튜브에 초기 세팅 영상 검색하면 개발자 기준으로 30분씩 떠들어서 보다가 바로 끄게 되거든. 처음엔 딱 이 4가지만 해. 전용 폴더 하나 열고, AGENTS.md에 안전장치 3줄 적어두고, 평소 쓰는 앱 하나만 연결. 그러다 막히면 Antigravity 채팅창에 직접 물어봐. 그리고 나중에 더 깊게 공부하고 싶을 때 유튜브를 보려면, 깔끔하고 전문적이면서도 쉽게 설명해 주는 '개발동생'이나 '코드팩토리(Code Factory)' 두 채널을 추천해.",
@@ -1183,6 +1298,45 @@
               </div>
             </div>
             <div class="text-xs muted pt-3 border-t divider">없으면 내 노트북 안에 전용 폴더 1개 + Git 백업만으로도 충분히 안전함</div>
+          </div>
+        `
+      },
+      {
+        tag: "SAFETY FIRST",
+        title: "보안 & 개인정보 안전 수칙 4가지",
+        notes: "마지막으로 안전 얘기 딱 한 장만 짚고 갈게. AI가 내 컴퓨터에서 움직이다 보니까 최소한의 안전 수칙 4가지만 지키면 사고 날 일이 없어. 첫째, 비밀번호나 카드번호, API 키, 민감한 개인정보는 절대 폴더나 채팅에 넣지 마. 둘째, 바탕화면 전체 말고 전용 폴더 하나만 열어줘. 셋째, 메일 발송이나 파일 삭제는 항상 내 확인을 거치게 해. 넷째, 중요한 작업 전엔 Git으로 세이브 포인트 찍어두면 끝이야.",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">SAFETY · 보안 수칙</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">사고 없이 안심하고 쓰는 보안 · 개인정보 수칙 4가지</h2>
+              </div>
+              <span class="text-xs font-mono muted">27 / 39</span>
+            </div>
+            <div class="grid grid-cols-2 gap-4 my-auto text-xs">
+              <div class="card p-5 space-y-2" style="border-top: 4px solid #b45309;">
+                <div class="font-bold accent">01 · 민감 정보 절대 금지</div>
+                <div class="text-sm font-bold">비밀번호 · 카드번호 · API 키 입력 X</div>
+                <p class="muted leading-relaxed">주민번호, 계좌·카드 정보, 각종 비밀번호나 비공개 인증 키는 채팅창이나 AI 작업 폴더 안에 절대 두지 않기.</p>
+              </div>
+              <div class="card p-5 space-y-2" style="border-top: 4px solid #b45309;">
+                <div class="font-bold accent">02 · 작업 공간 격리</div>
+                <div class="text-sm font-bold">바탕화면 전체 말고 전용 폴더 1개만</div>
+                <p class="muted leading-relaxed">개인 사진·중요 서류가 섞인 폴더 대신 <code class="text-[#1f1d1a]">my-ai-work/</code> 같은 전용 폴더(또는 안 쓰는 노트북 원격 VM)에서만 실행.</p>
+              </div>
+              <div class="card p-5 space-y-2" style="border-top: 4px solid #6b655c;">
+                <div class="font-bold text-[#1f1d1a]">03 · 돌이킬 수 없는 행동은 승인 필수</div>
+                <div class="text-sm font-bold">삭제 · 외부 발송 · 공개 업로드는 직접 확인</div>
+                <p class="muted leading-relaxed">메일은 “발송 금지, 임시보관함만”, 파일 정리는 “계획표 먼저 보여줘”처럼 안전장치를 습관화.</p>
+              </div>
+              <div class="card p-5 space-y-2" style="border-top: 4px solid #6b655c;">
+                <div class="font-bold text-[#1f1d1a]">04 · Public 레포 업로드 전 체크</div>
+                <div class="text-sm font-bold">GitHub 공개 전 개인정보 한 번 점검</div>
+                <p class="muted leading-relaxed">GitHub Pages용 Public 레포에 올리기 전, AI에게 “개인정보나 비밀 키 남아있는지 검사해줘” 한 마디만 시키기.</p>
+              </div>
+            </div>
+            <div class="text-xs muted pt-2 border-t divider">이 4가지만 지키면 비전공자도 보안·파일 손실 걱정 없이 안전하게 활용 가능</div>
           </div>
         `
       },
@@ -1543,7 +1697,7 @@
               <div class="card p-4 space-y-2" style="border-color:#b45309;">
                 <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full pill flex items-center justify-center text-[11px]">4</span><span class="font-bold text-sm">생각날 때마다 말로 살 붙이기</span></div>
                 <div class="prompt-box p-2.5 font-mono">“Git·GitHub 넣어 / 원격 맥북 팁 넣어 / Voice Mode 넣어 / 용어 영어로 바꿔 / 대학생 할인 넣어”</div>
-                <p class="text-[#1f1d1a]">→ 말 한마디 던질 때마다 35장 슬라이드·발표 대본·PDF 인쇄 레이아웃까지 자동 반영.</p>
+                <p class="text-[#1f1d1a]">→ 말 한마디 던질 때마다 39장 슬라이드·발표 대본·PDF 인쇄 레이아웃까지 자동 반영.</p>
               </div>
             </div>
             <div class="text-xs muted pt-3 border-t divider">진짜로 이 대화방에서 채팅 몇 번 주고받은 게 이 자료의 전부</div>
@@ -1580,7 +1734,7 @@
             <div class="grid grid-cols-2 gap-5 my-auto text-sm">
               <div class="card p-5 space-y-2">
                 <div class="text-xs font-bold muted uppercase">AI가 전부 대신 해준 것</div>
-                <p class="text-xs muted leading-relaxed">내 과거 기록 분석 · 35장 원고 구조화 · 16:9 에디토리얼 디자인 · 키보드 발표 기능 · 구어체 대본 · PDF 인쇄 레이아웃</p>
+                <p class="text-xs muted leading-relaxed">내 과거 기록 분석 · 39장 원고 구조화 · 16:9 에디토리얼 디자인 · 키보드 발표 기능 · 구어체 대본 · PDF 인쇄 레이아웃</p>
               </div>
               <div class="card p-5 space-y-2" style="border-color:#b45309;">
                 <div class="text-xs font-bold accent uppercase">내가 실제로 한 것 전부</div>
