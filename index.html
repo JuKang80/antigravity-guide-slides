@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>비전공자를 위한 Antigravity 실사용 가이드 (31장)</title>
+  <title>비전공자를 위한 Antigravity 실사용 가이드 (32장)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; }
@@ -167,7 +167,7 @@
       <div class="flex-1 h-1.5 bg-[#dfd8ca] rounded-full overflow-hidden">
         <div id="progress-bar" class="h-full bg-[#b45309] transition-all duration-300" style="width: 6%;"></div>
       </div>
-      <div class="text-xs font-mono text-[#6b655c] tabular-nums" id="counter">01 / 31</div>
+      <div class="text-xs font-mono text-[#6b655c] tabular-nums" id="counter">01 / 32</div>
     </div>
   </div>
 
@@ -1387,6 +1387,48 @@
         `
       },
       {
+        tag: "STAY UPDATED",
+        title: "신기한 새 기술·도구, 어디서 구경하나? (GeekNews · GitHub)",
+        notes: "마지막으로 '이런 신기한 AI 도구나 스킬을 도대체 어디서 찾아?' 궁금할 텐데, 딱 두 군데만 가끔 구경해 봐. 하나는 GeekNews(news.hada.io)라고 전 세계 IT·AI 신기술을 한국어로 짧게 요약해 주는 곳이고, 다른 하나는 GitHub Trending이야. 여기서 신기한 오픈소스를 발견하면 코드를 직접 읽을 필요 없어. 그냥 링크 복사해서 Antigravity한테 '이거 뭔지 쉽게 설명해주고, 내가 써먹을 만한지 알려줘' 하면 끝이야. 둘 다 들어가기 귀찮으면 내 daily-tech-report 봐도 되고!",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">DISCOVER · 트렌드 탐색</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">신기한 새 기술·도구, 관심 있으면 여기 구경해 봐</h2>
+              </div>
+              <span class="text-xs font-mono muted">29 / 32</span>
+            </div>
+            <div class="grid grid-cols-2 gap-5 my-auto">
+              <div class="card p-6 space-y-3" style="border-top: 4px solid #b45309;">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-mono accent font-bold">GeekNews</span>
+                  <a href="https://news.hada.io" target="_blank" rel="noopener noreferrer" class="text-xs font-mono underline accent">news.hada.io ↗</a>
+                </div>
+                <h3 class="text-lg font-bold">한국어로 3분 만에 보는 전 세계 신기술</h3>
+                <p class="text-xs muted leading-relaxed">
+                  개발·AI·생산성·흥미로운 Side Project 소식을 매일 깔끔한 한국어 요약으로 올려주는 커뮤니티. <strong>비전공자도 기사 제목만 훑어봐도 최신 AI 흐름</strong>을 바로 잡을 수 있음.
+                </p>
+              </div>
+              <div class="card p-6 space-y-3" style="border-top: 4px solid #6b655c;">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-mono muted font-bold">GitHub Trending</span>
+                  <a href="https://github.com/trending" target="_blank" rel="noopener noreferrer" class="text-xs font-mono underline accent">github.com/trending ↗</a>
+                </div>
+                <h3 class="text-lg font-bold">오늘 전 세계가 주목하는 오픈소스 구경</h3>
+                <p class="text-xs muted leading-relaxed">
+                  매일 신기한 무료 AI 툴·Agent Skill·자동화 도구가 쏟아지는 곳. 코드를 읽을 필요 없이 <strong>링크만 복사해서 AI에게 “이거 나한테 쓸 만해?”</strong> 물어보면 끝!
+                </p>
+              </div>
+            </div>
+            <div class="p-3 rounded-lg bg-[#fef3c7]/70 border border-[#b45309]/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span><strong class="accent">꿀팁:</strong> 둘 다 일일이 들어가기 귀찮으면 내가 매일 자동으로 모아두는 리포트에서 한 번에 구경 가능!</span>
+              <a href="https://jukang80.github.io/daily-tech-report/" target="_blank" rel="noopener noreferrer" class="font-mono underline accent font-semibold">daily-tech-report ↗</a>
+            </div>
+          </div>
+        `
+      },
+      {
         tag: "CLOSING",
         title: "마무리 — 나에게 Fit한 방법이 정답",
         notes: "마지막으로 제일 중요한 말 하나만 남길게. AI를 쓰는 법은 지금 이 순간에도 계속 업데이트되고 있어. 오늘 내가 보여준 방식이 절대 진리가 아니야. Antigravity든 Claude Code든 Cursor든, 결국 내 생활과 작업 스타일에 가장 잘 맞는(Fit한) 방법을 스스로 찾아가는 게 제일 중요해. 오늘 당장 네 폴더 하나 열어서 가볍게 실험해 보는 것부터 시작해 봐!",
@@ -1454,7 +1496,7 @@
               <div class="card p-4 space-y-2" style="border-color:#b45309;">
                 <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full pill flex items-center justify-center text-[11px]">4</span><span class="font-bold text-sm">생각날 때마다 말로 살 붙이기</span></div>
                 <div class="prompt-box p-2.5 font-mono">“Git·GitHub 넣어 / 원격 맥북 팁 넣어 / Voice Mode 넣어 / 용어 영어로 바꿔 / 대학생 할인 넣어”</div>
-                <p class="text-[#1f1d1a]">→ 말 한마디 던질 때마다 31장 슬라이드·발표 대본·PDF 인쇄 레이아웃까지 자동 반영.</p>
+                <p class="text-[#1f1d1a]">→ 말 한마디 던질 때마다 32장 슬라이드·발표 대본·PDF 인쇄 레이아웃까지 자동 반영.</p>
               </div>
             </div>
             <div class="text-xs muted pt-3 border-t divider">진짜로 이 대화방에서 채팅 몇 번 주고받은 게 이 자료의 전부</div>
@@ -1491,7 +1533,7 @@
             <div class="grid grid-cols-2 gap-5 my-auto text-sm">
               <div class="card p-5 space-y-2">
                 <div class="text-xs font-bold muted uppercase">AI가 전부 대신 해준 것</div>
-                <p class="text-xs muted leading-relaxed">내 과거 기록 분석 · 31장 원고 구조화 · 16:9 에디토리얼 디자인 · 키보드 발표 기능 · 구어체 대본 · PDF 인쇄 레이아웃</p>
+                <p class="text-xs muted leading-relaxed">내 과거 기록 분석 · 32장 원고 구조화 · 16:9 에디토리얼 디자인 · 키보드 발표 기능 · 구어체 대본 · PDF 인쇄 레이아웃</p>
               </div>
               <div class="card p-5 space-y-2" style="border-color:#b45309;">
                 <div class="text-xs font-bold accent uppercase">내가 실제로 한 것 전부</div>
