@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>비전공자를 위한 Antigravity 실사용 가이드 (38장)</title>
+  <title>비전공자를 위한 Antigravity 실사용 가이드 (39장)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; }
@@ -167,7 +167,7 @@
       <div class="flex-1 h-1.5 bg-[#dfd8ca] rounded-full overflow-hidden">
         <div id="progress-bar" class="h-full bg-[#b45309] transition-all duration-300" style="width: 6%;"></div>
       </div>
-      <div class="text-xs font-mono text-[#6b655c] tabular-nums" id="counter">01 / 38</div>
+      <div class="text-xs font-mono text-[#6b655c] tabular-nums" id="counter">01 / 39</div>
     </div>
   </div>
 
@@ -1172,6 +1172,55 @@
         `
       },,
       {
+        tag: "REVERSE PROMPT",
+        title: "치트키: 타자 치기 귀찮을 땐 “역질문 프롬프트 & /grill-me”",
+        notes: "사실 제일 강조하고 싶은 치트키가 바로 이거야. 프롬프트 잘 쓰려면 조건이랑 디테일을 길게 치라는데, 솔직히 타자 치기 너무 귀찮잖아? 그래서 나는 아예 반대로 써. 대충 한 줄만 던지고 AI한테 먼저 역질문을 시키는 거야. 특히 /grill-me나 인터뷰 방식으로 질문하게 하거나, 아예 AGENTS.md에 '무조건 실행 전에 먼저 나한테 역질문해'라고 박아두면 진짜 편해. 나는 클릭 몇 번만 하면 되는데 결과물은 훨씬 디테일하게 나오거든!",
+        html: `
+          <div class="h-full p-7 md:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="pill text-xs px-2.5 py-1 rounded">CHEAT KEY · 가장 추천하는 습관</span>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tight">타자 치기 귀찮을 때 쓰는 치트키: “역질문 프롬프트”</h2>
+              </div>
+              <span class="text-xs font-mono muted">24 / 39</span>
+            </div>
+            <div class="grid grid-cols-5 gap-5 my-auto">
+              <div class="col-span-3 card p-6 flex flex-col justify-between gap-4" style="border-top: 4px solid #b45309;">
+                <div class="space-y-2">
+                  <div class="text-xs font-bold accent uppercase">왜 이게 비전공자에게 최고인가?</div>
+                  <h3 class="text-lg font-bold leading-snug">내가 디테일을 길게 안 쳐도,<br/>AI가 인터뷰하듯 먼저 물어봐 준다</h3>
+                  <p class="text-xs muted leading-relaxed">
+                    처음부터 조건·예외·출력 형식을 다 적으려면 귀찮고 막막하다. 반대로 <strong>AI에게 먼저 객관식·인터뷰로 역질문</strong>하게 시키면, 클릭 몇 번만으로 훨씬 정교하고 디테일한 결과물이 나온다.
+                  </p>
+                </div>
+                <div class="prompt-box p-3 text-xs font-mono leading-relaxed">
+                  <strong>실전 호출 2가지:</strong><br/>
+                  ① 슬래시 명령어 <code class="px-1 rounded bg-[#fffdf9] font-bold">/grill-me</code> (AI가 인터뷰하듯 요구사항 정리)<br/>
+                  ② 아예 <code class="px-1 rounded bg-[#fffdf9] font-bold">AGENTS.md</code>에 <strong>“모든 새 요청 전 반드시 역질문 먼저”</strong> 고정!
+                </div>
+              </div>
+              <div class="col-span-2 card p-6 flex flex-col justify-between gap-3 text-xs">
+                <div class="space-y-2">
+                  <div class="font-bold muted uppercase">Before vs After</div>
+                  <div class="p-3 rounded bg-[#f7f4ed] border border-[#e4ddd0]">
+                    <div class="font-bold muted mb-0.5">혼자 길게 쓸 때</div>
+                    <div class="muted">디테일 빼먹음 → AI가 엉뚱하게 구현 → 수정 지옥</div>
+                  </div>
+                  <div class="p-3 rounded bg-[#fef3c7]/70 border border-[#b45309]/50">
+                    <div class="font-bold accent mb-0.5">역질문 + /grill-me 쓸 때</div>
+                    <div class="text-[#1f1d1a]">대충 한 줄 던짐 → AI가 4개 질문 → 클릭만 해서 한 방에 완성!</div>
+                  </div>
+                </div>
+                <div class="pt-2 border-t divider muted">
+                  실제로 이 PPT 원고도 “너가 나한테 역질문해” 한 마디로 뼈대 확정!
+                </div>
+              </div>
+            </div>
+            <div class="text-xs muted pt-2 border-t divider">강력 추천: “프롬프트 잘 쓰는 법” 외우지 말고, AI한테 “나한테 먼저 질문해”라고 시키자</div>
+          </div>
+        `
+      },
+      {
         tag: "FAQ · RESCUE",
         title: "초보자가 100% 겪는 막힘 & 10초 탈출법",
         notes: "처음 쓰다 보면 무조건 한 번은 당황하는 순간이 와. 권한 허용 팝업이 뜨면 겁나는데, 파일 읽기나 검색은 눌러도 되고 삭제나 외부 전송만 조심하면 돼. AI가 엉뚱하게 고치기 시작하면 '멈춰' 하고 Git으로 5분 전으로 되돌리면 끝. 대화가 길어져서 멍청해지면 /compact 치거나 새 창 열면 바로 해결돼.",
@@ -1615,7 +1664,7 @@
       {
         tag: "APPENDIX 01",
         title: "부록 ①: 이 PPT, 내가 실제로 말로 만든 과정",
-        notes: "여기서 끝이 아니고 부록 하나만 더 보여줄게. 사실 지금 네가 본 이 38장짜리 슬라이드 있지? 내가 디자인 하나도 안 보고, 파워포인트 한 번도 안 켜고, 그냥 내 이야기만 말로 '이거 넣어, 저거 바꿔' 해서 만든 거야. 진짜 내가 어떻게 시켰는지 과정을 그대로 보여줄게.",
+        notes: "여기서 끝이 아니고 부록 하나만 더 보여줄게. 사실 지금 네가 본 이 39장짜리 슬라이드 있지? 내가 디자인 하나도 안 보고, 파워포인트 한 번도 안 켜고, 그냥 내 이야기만 말로 '이거 넣어, 저거 바꿔' 해서 만든 거야. 진짜 내가 어떻게 시켰는지 과정을 그대로 보여줄게.",
         html: `
           <div class="h-full p-7 md:p-9 flex flex-col justify-between">
             <div class="flex items-center justify-between">
@@ -1644,7 +1693,7 @@
               <div class="card p-4 space-y-2" style="border-color:#b45309;">
                 <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full pill flex items-center justify-center text-[11px]">4</span><span class="font-bold text-sm">생각날 때마다 말로 살 붙이기</span></div>
                 <div class="prompt-box p-2.5 font-mono">“Git·GitHub 넣어 / 원격 맥북 팁 넣어 / Voice Mode 넣어 / 용어 영어로 바꿔 / 대학생 할인 넣어”</div>
-                <p class="text-[#1f1d1a]">→ 말 한마디 던질 때마다 38장 슬라이드·발표 대본·PDF 인쇄 레이아웃까지 자동 반영.</p>
+                <p class="text-[#1f1d1a]">→ 말 한마디 던질 때마다 39장 슬라이드·발표 대본·PDF 인쇄 레이아웃까지 자동 반영.</p>
               </div>
             </div>
             <div class="text-xs muted pt-3 border-t divider">진짜로 이 대화방에서 채팅 몇 번 주고받은 게 이 자료의 전부</div>
@@ -1681,7 +1730,7 @@
             <div class="grid grid-cols-2 gap-5 my-auto text-sm">
               <div class="card p-5 space-y-2">
                 <div class="text-xs font-bold muted uppercase">AI가 전부 대신 해준 것</div>
-                <p class="text-xs muted leading-relaxed">내 과거 기록 분석 · 38장 원고 구조화 · 16:9 에디토리얼 디자인 · 키보드 발표 기능 · 구어체 대본 · PDF 인쇄 레이아웃</p>
+                <p class="text-xs muted leading-relaxed">내 과거 기록 분석 · 39장 원고 구조화 · 16:9 에디토리얼 디자인 · 키보드 발표 기능 · 구어체 대본 · PDF 인쇄 레이아웃</p>
               </div>
               <div class="card p-5 space-y-2" style="border-color:#b45309;">
                 <div class="text-xs font-bold accent uppercase">내가 실제로 한 것 전부</div>
