@@ -12,3 +12,4 @@
 ## 케이스 목록
 
 - [`01-academic-proposal-pipeline/README.md`](./01-academic-proposal-pipeline/README.md) — 학술 연구제안서 작성·검증 파이프라인
+- [`02-research-qa-loop/README.md`](./02-research-qa-loop/README.md) — 통계 원출력·인용·조판 검증 QA 루프
